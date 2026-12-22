@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KPL直播墙</title>
+<script src="https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e13;color:#e8edf5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:20;background:#11161f;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #222b3a}
+header b{font-size:18px;margin-right:4px}.live-count{color:#ff5a5a;font-size:13px}
+button,select,input{background:#1c2534;color:#e8edf5;border:1px solid #2c3a50;border-radius:8px;padding:7px 11px;font-size:14px}
+button:active{background:#2a3850}
+#wall{display:grid;gap:8px;padding:8px;grid-template-columns:1fr}
+@media(min-width:640px){#wall[data-layout="auto"]{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+#wall[data-layout="cols1"]{grid-template-columns:1fr}#wall[data-layout="cols2"]{grid-template-columns:1fr 1fr}
+#wall[data-layout="cols3"]{grid-template-columns:repeat(3,1fr)}#wall[data-layout="cols4"]{grid-template-columns:repeat(4,1fr)}
+#wall[data-layout="main"]{grid-template-columns:1fr 1fr}#wall[data-layout="main"] .tile:first-child{grid-column:1/-1}}
+.tile{background:#000;border-radius:10px;overflow:hidden;position:relative}
+.tile video{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.tile .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#141b27;font-size:13px}
+.tile .bar .nm{font-weight:600}.tile .bar .tm{color:#93a4bb;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c8d4e6;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000;padding:12px;text-align:center}
+#dir{padding:8px 12px 40px}h2{font-size:16px;margin:14px 0 8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:#141b27;border:1px solid #222b3a;border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%}
+.card .nm{font-weight:600;font-size:15px}.card .meta{color:#93a4bb;font-size:12px;margin-top:3px}
+.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#2c3a50;margin-left:6px;vertical-align:1px}
+.badge.live{background:#d92d20;color:#fff}.badge.check{background:#7a5b00;color:#ffe9a8}
+.empty{color:#93a4bb;padding:24px;text-align:center}
+</style></head><body>
+<header><b>KPL直播墙</b><span class="live-count" id="liveCount"></span>
+<button id="btnAllSound">全部开声</button><button id="btnRefresh">全部刷新</button>
+<select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
+<option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
+<button id="btnFs">全屏</button></header>
+<section id="wall" data-layout="auto"><div class="empty" id="wallEmpty">点下方选手上墙播放（只播画面）</div></section>
+<section id="dir"><h2>选手目录</h2>
+<div class="filters"><input id="q" placeholder="搜索选手/战队" style="flex:1;min-width:140px">
+<select id="pf"><option value="">全部平台</option><option value="douyu">斗鱼</option><option value="huya">虎牙</option>
+<option value="douyin">抖音</option><option value="bilibili">B站</option><option value="kuaishou">快手</option><option value="xiaohongshu">小红书</option></select>
+<label style="font-size:14px"><input type="checkbox" id="liveOnly"> 只看直播中</label></div>
+<div class="grid" id="cards"></div></section>
+<script>
+const $=s=>document.querySelector(s), wall=$('#wall');
+const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+let players=[],statuses={},tiles=new Map();
+const saved=JSON.parse(localStorage.getItem('kpl-wall')||'[]');
+$('#layout').value=localStorage.getItem('kpl-layout')||'auto';wall.dataset.layout=$('#layout').value;
+$('#layout').onchange=e=>{wall.dataset.layout=e.target.value;localStorage.setItem('kpl-layout',e.target.value)};
+$('#btnFs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:t.video.muted,volume:t.video.volume}))))}
+async function load(){
+  players=(await(await fetch('/api/players')).json()).players;renderCards();
+  for(const s of saved){const p=players.find(x=>x.key===s.key);if(p)addTile(p,s)}
+  refreshStatus();setInterval(refreshStatus,180000);
+}
+async function refreshStatus(){
+  try{const d=await(await fetch('/api/status')).json();statuses=d.entries||{};
+  const n=Object.values(statuses).filter(s=>s.status==='live').length;
+  $('#liveCount').textContent='● '+n+' 人直播中';renderCards();}catch(e){}
+}
+function renderCards(){
+  const q=$('#q').value.trim(),pf=$('#pf').value,lo=$('#liveOnly').checked;
+  const list=players.filter(p=>(!pf||p.platform===pf)&&(!q||p.name.includes(q)||p.team.includes(q))&&(!lo||(statuses[p.key]||{}).status==='live'))
+    .sort((a,b)=>(((statuses[b.key]||{}).status==='live')-((statuses[a.key]||{}).status==='live')));
+  $('#cards').innerHTML=list.map(p=>{const st=(statuses[p.key]||{}).status;
+    const badge=st==='live'?'<span class="badge live">LIVE</span>':(p.platform==='douyin'?'<span class="badge check">点开查直播</span>':'');
+    return `<button class="card" data-key="${p.key}"><div class="nm">${p.name}${badge}</div><div class="meta">${p.team} · ${p.role} · ${PLAT[p.platform]}</div></button>`}).join('')
+    ||'<div class="empty">没有符合的选手</div>';
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const p=players.find(x=>x.key===c.dataset.key);addTile(p);window.scrollTo({top:0,behavior:'smooth'})});
+}
+['q','pf','liveOnly'].forEach(id=>$('#'+id).addEventListener('input',renderCards));
+$('#btnRefresh').onclick=()=>{refreshStatus();tiles.forEach(t=>playTile(t,true))};
+$('#btnAllSound').onclick=()=>tiles.forEach(t=>{t.video.muted=false;if(t.video.volume===0)t.video.volume=.6;t.video.play().catch(()=>{});syncBar(t)});
+
+function addTile(p,opts={}){
+  if(tiles.has(p.key)){tiles.get(p.key).el.scrollIntoView({behavior:'smooth'});return}
+  if(tiles.size>=9){alert('最多同时放 9 路');return}
+  $('#wallEmpty')&&$('#wallEmpty').remove();
+  const el=document.createElement('div');el.className='tile';
+  el.innerHTML=`<video playsinline webkit-playsinline muted></video><div class="msg">解析中…</div>
+  <div class="bar"><span class="nm">${p.name}</span><span class="badge">${PLAT[p.platform]}</span>
+  <span class="tm">${p.team} · ${p.role}</span>
+  <button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
+  wall.appendChild(el);
+  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null};
+  t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
+  el.querySelector('.snd').onclick=()=>{t.video.muted=!t.video.muted;if(!t.video.muted){t.video.play().catch(()=>{})}syncBar(t);saveWall()};
+  el.querySelector('.re').onclick=()=>playTile(t,true);
+  el.querySelector('.rm').onclick=()=>{destroyPlayer(t);el.remove();tiles.delete(p.key);saveWall()};
+  t.video.addEventListener('playing',()=>{t.msg.textContent='';t.retries=0});
+  t.video.addEventListener('waiting',()=>{if(!t.video.paused)t.msg.textContent='缓冲中…'});
+  tiles.set(p.key,t);syncBar(t);saveWall();
+  // stagger startup to avoid multi-stream thundering herd
+  setTimeout(()=>playTile(t),tiles.size*350);
+  // off-screen: muted tiles pause to save decode; unmuted keep playing (sound continues)
+  new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting&&t.video.muted&&!t.video.paused){t.suspended=true;t.video.pause()}
+    else if(e.isIntersecting&&t.suspended){t.suspended=false;t.video.play().catch(()=>{})}
+  }),{threshold:.05}).observe(el);
+}
+function syncBar(t){t.el.querySelector('.snd').textContent=t.video.muted?'开声':'静音'}
+function destroyPlayer(t){clearTimeout(t.stallTimer);if(t.player){try{t.player.destroy()}catch(e){}t.player=null}t.video.removeAttribute('src');t.video.load()}
+async function playTile(t,force){
+  t.msg.textContent='解析中…';
+  try{
+    const r=await fetch(`/api/resolve?platform=${t.p.platform}&room=${encodeURIComponent(t.p.room)}`);
+    const d=await r.json();
+    if(!d.live||!d.streams||!d.streams.length){t.msg.textContent=d.message||'未开播';return}
+    t.streams=d.streams;t.idx=0;attach(t);
+  }catch(e){t.msg.textContent='解析失败，点重连再试'}
+}
+function attach(t){
+  destroyPlayer(t);
+  const s=t.streams[t.idx];if(!s){reResolve(t);return}
+  t.msg.textContent='加载中…（'+s.label+'）';
+  const v=t.video;let started=false;
+  const onFail=()=>{if(started)return;started=true;nextLine(t)};
+  v.onplaying=()=>{started=true;t.msg.textContent='';t.retries=0};
+  // stall watchdog: no frames in 12s -> next line (same/lighter tier only, list is pre-sorted lightest)
+  clearTimeout(t.stallTimer);t.stallTimer=setTimeout(()=>{if(v.readyState<3||v.paused&&!t.suspended)nextLine(t)},12000);
+  const tryPlay=()=>{v.play().catch(()=>{if(!v.muted){v.muted=true;syncBar(t);v.play().catch(onFail)}else onFail()})};
+  if(s.type==='hls'&&(isIOS&&v.canPlayType('application/vnd.apple.mpegurl'))){v.src=s.url;tryPlay()}
+  else if(s.type==='hls'&&window.Hls&&Hls.isSupported()){
+    t.player=new Hls({maxBufferLength:12,backBufferLength:0});t.player.loadSource(s.url);t.player.attachMedia(v);
+    t.player.on(Hls.Events.MANIFEST_PARSED,tryPlay);
+    t.player.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)onFail()});
+  }else if(s.type==='flv'&&window.flvjs&&flvjs.isSupported()){
+    t.player=flvjs.createPlayer({type:'flv',url:s.url,isLive:true},{enableStashBuffer:true,stashInitialSize:128,autoCleanupSourceBuffer:true});
+    t.player.attachMediaElement(v);t.player.load();
+    t.player.on(flvjs.Events.ERROR,onFail);tryPlay();
+  }else{v.src=s.url;tryPlay()}
+  v.onerror=onFail;
+}
+function nextLine(t){
+  t.idx++;
+  if(t.idx<t.streams.length){t.msg.textContent='这条线不通，换线中…';attach(t)}
+  else reResolve(t);
+}
+function reResolve(t){
+  if(t.retries>=3){t.msg.textContent='播放中断，点重连再试';return}
+  t.retries++;t.msg.textContent='线路不稳，重新解析中…';
+  setTimeout(()=>playTile(t,true),2000*t.retries);
+}
+load();
+</script></body></html>

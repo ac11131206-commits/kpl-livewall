@@ -1,0 +1,1 @@
+{"description":"KPL直播墙 — 点击选手上墙播放，只播画面","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"kpl-livewall","scripts":{"start":"node server.js"},"version":"1.0.0"}
