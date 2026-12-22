@@ -23,7 +23,7 @@ button:active{background:#2a3850}
 .tile video{width:100%;aspect-ratio:16/9;display:block;background:#000}
 .tile .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#141b27;font-size:13px}
 .tile .bar .nm{font-weight:600}.tile .bar .tm{color:#93a4bb;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c8d4e6;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000;padding:12px;text-align:center}
+.tile .msg{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#c8d4e6;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000;padding:12px;text-align:center}
 #dir{padding:8px 12px 40px}h2{font-size:16px;margin:14px 0 8px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;content-visibility:auto;contain-intrinsic-size:auto 400px}
@@ -44,6 +44,14 @@ button:active{background:#2a3850}
 #addPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
 #addErr{color:#ff9db0;font-size:13px;min-height:18px}
 #btnAddGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
+/* While anything plays, drop compositing-expensive effects on iPhone:
+   rounded-corner clipping of a video layer forces offscreen rendering,
+   a sticky header repaints over scrolling video, text-shadow is pricey. */
+body.playing .tile{border-radius:0}
+body.playing header{position:static}
+body.playing .tile .msg{text-shadow:none}
+body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
+.tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
 <header><b>KPL直播墙</b><span class="live-count" id="liveCount"></span>
@@ -307,22 +315,23 @@ function addTile(p,opts={}){
   if(statusAbort)statusAbort.abort(); // playback resolve gets priority over status sweep
   $('#wallEmpty')&&$('#wallEmpty').remove();
   const el=document.createElement('div');el.className='tile';
-  el.innerHTML=`<video playsinline webkit-playsinline muted></video><div class="msg">解析中…</div>
+  el.innerHTML=`<video playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback preload="auto"></video><div class="msg">解析中…</div>
   <div class="bar"><span class="nm">${esc(p.name)}</span><span class="badge">${PLAT[p.platform]||''}</span>
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
-  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
+  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
-  t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
+  t.video.disablePictureInPicture=true;t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
   el.querySelector('.snd').onclick=()=>{t.video.muted=!t.video.muted;if(!t.video.muted){t.video.play().catch(()=>{})}syncBar(t);saveWall()};
   el.querySelector('.q').onclick=()=>{ // cycle 流畅→高清→超清→原画 for this tile only
     t.quality=(t.quality+1)%4;syncQualityBtn(t);saveWall();
     toast(p.name+' 清晰度：'+QLABEL[t.quality]);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
+  el.querySelector('.dg').onclick=()=>copyDiag(t);
   el.querySelector('.re').onclick=()=>{t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.rm').onclick=()=>{destroyPlayer(t);el.remove();tiles.delete(p.key);saveWall()};
-  t.video.addEventListener('playing',()=>{t.msg.textContent='';t.started=true;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now()});
+  t.video.addEventListener('playing',()=>{setMsg(t,'');t.started=true;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now()});
   t.video.addEventListener('waiting',()=>{if(t.video.paused||t.suspended||!t.started)return;
-    t.msg.textContent='缓冲中…';noteBuffering(t)});
+    setMsg(t,'缓冲中…');noteBuffering(t)});
   tiles.set(p.key,t);syncBar(t);syncQualityBtn(t);saveWall();
   if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('默认已是最低清晰度（流畅），多路播放更稳；可在顶部改清晰度')}
   setTimeout(()=>playTile(t),tiles.size*350);
@@ -339,6 +348,33 @@ function addTile(p,opts={}){
       t.video.play().catch(()=>{});
     }
   }),{threshold:.05}).observe(el);
+}
+function setMsg(t,txt){if(t.msg.textContent!==txt)t.msg.textContent=txt;t.msg.hidden=!txt}
+async function copyDiag(t){
+  const v=t.video,s=t.streams[t.idx]||{};
+  const be=bufferEnd(v);
+  let frames='n/a';
+  try{const q=v.getVideoPlaybackQuality&&v.getVideoPlaybackQuality();
+    if(q)frames='dropped '+q.droppedVideoFrames+' / total '+q.totalVideoFrames;
+    else if(v.webkitDroppedFrameCount!=null)frames='dropped '+v.webkitDroppedFrameCount+' / decoded '+(v.webkitDecodedFrameCount??'?');}catch(e){}
+  const lines=['KPL直播墙诊断 '+new Date().toLocaleString(),
+    '选手: '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+')',
+    '线路: '+(s.type||'?')+' '+(s.label||'')+' 档位 '+(t.actualTier!=null?QLABEL[t.actualTier]:'?')+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'Mbps':''),
+    '分辨率: '+(v.videoWidth||'?')+'x'+(v.videoHeight||'?')+' readyState '+v.readyState+' networkState '+v.networkState,
+    '缓冲 ahead: '+(be-v.currentTime).toFixed(1)+'s  currentTime '+v.currentTime.toFixed(1)+'  rate '+v.playbackRate,
+    '帧: '+frames,
+    '状态: started='+t.started+' paused='+v.paused+' muted='+v.muted+' retries='+t.retries+' 解析 '+(t.resolveMs??'?')+'ms',
+    '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
+    'MSE: '+(window.MediaSource?'classic':window.ManagedMediaSource?'managed(MMS)':'none'),
+    'UA: '+navigator.userAgent].join('\n');
+  try{await navigator.clipboard.writeText(lines);toast('诊断已复制，粘贴发给 Muse 就行')}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=lines;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(err){}
+    ta.remove();
+    if(ok)toast('诊断已复制，粘贴发给 Muse 就行');else alert(lines);
+  }
 }
 function syncBar(t){t.el.querySelector('.snd').textContent=t.video.muted?'开声':'静音'}
 function syncQualityBtn(t){const b=t.el.querySelector('.q');if(!b)return;
@@ -372,13 +408,13 @@ function orderStreams(t,streams){
 }
 async function playTile(t,force){
   if(t.dead&&!force)return;
-  t.msg.textContent=t.retries?'重新连接中…':'解析中…';const t0=Date.now();const gen=++t.gen;
+  setMsg(t,t.retries?'重新连接中…':'解析中…');const t0=Date.now();const gen=++t.gen;
   try{
     // fresh=1 on re-resolve: never reuse the same signed URLs that just failed
     const r=await fetch(`/api/resolve?platform=${t.p.platform}&room=${encodeURIComponent(t.p.room)}${force?'&fresh=1':''}`);
     const d=await r.json();
     if(gen!==t.gen)return;
-    if(!d.live||!d.streams||!d.streams.length){t.msg.textContent=d.message||'未开播';return}
+    if(!d.live||!d.streams||!d.streams.length){setMsg(t,d.message||'未开播');return}
     t.allStreams=d.streams;preconnectStreams(d.streams);
     t.streams=orderStreams(t,d.streams);t.idx=0;t.resolveMs=Date.now()-t0;attach(t);
   }catch(e){if(gen===t.gen)reResolve(t)}
@@ -396,13 +432,13 @@ async function attach(t){
   t.lastTime=-1;t.lastProgressAt=Date.now();t.lastBufferEnd=0;t.lastBufferAt=Date.now();t.attachAt=Date.now();
   const proto=s.type==='hls'?(isIOS?'原生HLS':'HLS'):'FLV';
   t.actualTier=s.tier??t.actualTier;syncQualityBtn(t);
-  t.msg.textContent='加载中…（'+proto+'·'+s.label+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'M':'')+(s.onlyTier?'·仅此档':'')+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
+  setMsg(t,'加载中…（'+proto+'·'+s.label+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'M':'')+(s.onlyTier?'·仅此档':'')+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）');
   const v=t.video;const multi=tiles.size>=2;
   let errorHandled=false;
   const onFatal=why=>{
     if(gen!==t.gen||errorHandled)return;
     // Mid-play fatal error: one in-place recovery first, then failover.
-    if(t.started&&!t.recoverTried){t.recoverTried=true;t.msg.textContent='缓冲中…';
+    if(t.started&&!t.recoverTried){t.recoverTried=true;setMsg(t,'缓冲中…');
       try{if(t.player&&t.player.recoverMediaError)t.player.recoverMediaError();
       else if(t.player&&t.player.startLoad)t.player.startLoad(-1);
       else{v.load()}v.play().catch(()=>{})}catch(e){}
@@ -410,7 +446,7 @@ async function attach(t){
       return}
     errorHandled=true;failover(t,why);
   };
-  v.onplaying=()=>{if(gen!==t.gen)return;t.started=true;t.msg.textContent='';t.lastProgressAt=Date.now();
+  v.onplaying=()=>{if(gen!==t.gen)return;t.started=true;setMsg(t,'');t.lastProgressAt=Date.now();
     if(!t.stableSince)t.stableSince=Date.now();markLine(t,s,true)};
   // Autoplay rejection is NOT a line failure: mute-fallback, then wait for canplay.
   const tryPlay=()=>{if(gen!==t.gen)return;v.play().catch(()=>{
@@ -429,7 +465,7 @@ async function attach(t){
       t.player.loadSource(s.url);t.player.attachMedia(v);
       t.player.on(Hls.Events.MANIFEST_PARSED,tryPlay);
       t.player.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
-        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&t.started&&!t.recoverTried){t.recoverTried=true;t.msg.textContent='缓冲中…';try{t.player.startLoad(-1)}catch(e){}t.lastProgressAt=Date.now()-4000;return}
+        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&t.started&&!t.recoverTried){t.recoverTried=true;setMsg(t,'缓冲中…');try{t.player.startLoad(-1)}catch(e){}t.lastProgressAt=Date.now()-4000;return}
         onFatal('hls')});
     }else{v.src=s.url;tryPlay()}
   }else if(s.type==='flv'){
@@ -437,16 +473,23 @@ async function attach(t){
       const hasHls=t.streams.some(x=>x.type==='hls');
       if(hasHls){onFatal('ios-no-mse');return}
       t.dead=true;t.watchdog=null;
-      t.msg.textContent='此平台只有FLV流，iPhone需升级iOS 17.1以上才能播，或点重连/去原站看';
+      setMsg(t,'此平台只有FLV流，iPhone需升级iOS 17.1以上才能播，或点重连/去原站看');
       return;
     }
     if(await loadLib('flv')&&window.mpegts&&mpegts.isSupported()){
       if(gen!==t.gen)return;
       t.player=mpegts.createPlayer({type:'flv',url:s.url,isLive:true,hasAudio:true,hasVideo:true},
         {enableStashBuffer:true,stashInitialSize:(multi?512:768)*1024,lazyLoad:false,
-         autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15,
-         fixAudioTimestampGap:true,enableWorker:!t.workerRetry,
-         liveBufferLatencyChasing:true,liveBufferLatencyMaxLatency:10,liveBufferLatencyMinRemain:2.5});
+         // Less frequent SourceBuffer cleanup: each removal can stall appends.
+         autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:90,autoCleanupMinBackwardDuration:45,
+         fixAudioTimestampGap:true,
+         // Transmux in a worker so FLV parsing doesn't fight HLS decode/UI on
+         // the main thread. Worker+MMS: mpegts 1.8 supports MMS on iOS 17.1+;
+         // if the worker path errors before start we retry once without it.
+         enableWorker:!t.workerRetry,
+         // Latency chasing seeks (visible jump = 一卡一卡). On iOS disable it
+         // entirely; elsewhere keep it very gentle. Buffer cushion does the work.
+         liveBufferLatencyChasing:!isIOS,liveBufferLatencyMaxLatency:18,liveBufferLatencyMinRemain:5});
       t.player.attachMediaElement(v);t.player.load();
       t.player.on(mpegts.Events.ERROR,(type,detail)=>{
         if(!t.started&&!t.workerRetry&&gen===t.gen){t.workerRetry=true;attach(t);return}
@@ -464,13 +507,16 @@ async function attach(t){
 function startWatchdog(t,gen,s,onFatal){t.watchdog={gen,s,onFatal}}
 setInterval(()=>{
   const now=Date.now();
+  const anyPlaying=[...tiles.values()].some(t=>t.started&&!t.video.paused&&!t.dead);
+  if(document.body.classList.contains('playing')!==anyPlaying)
+    document.body.classList.toggle('playing',anyPlaying);
   if(document.hidden)return;
   for(const t of tiles.values()){
     const w=t.watchdog;if(!w||w.gen!==t.gen||t.dead||t.suspended)continue;
     const v=t.video;
     if(v.currentTime>t.lastTime+0.05){t.lastTime=v.currentTime;t.lastProgressAt=now;
       if(t.started&&t.stableSince&&now-t.stableSince>30000){t.retries=0;t.failTimes=[]}
-      if(t.msg.textContent==='缓冲中…')t.msg.textContent='';}
+      if(t.msg.textContent==='缓冲中…')setMsg(t,'');}
     const be=bufferEnd(v);
     if(be>t.lastBufferEnd+0.1){t.lastBufferEnd=be;t.lastBufferAt=now}
     const noProgress=now-t.lastProgressAt,noBuffer=now-t.lastBufferAt;
@@ -482,11 +528,13 @@ setInterval(()=>{
     if(v.paused){if(!t.suspended)v.play().catch(()=>{});continue}
     // gentle live-edge chase (native HLS / HLS.js; mpegts chases internally)
     const isFlv=t.streams[t.idx]&&t.streams[t.idx].type==='flv';
-    if(!isFlv){
-      const want=ahead>16?1.12:ahead>8?1.06:1;
-      if(Math.abs(v.playbackRate-want)>0.01)v.playbackRate=want;
-    }
-    if(noProgress>3500&&t.msg.textContent==='')t.msg.textContent='缓冲中…';
+    if(!isFlv&&!isIOS){
+      // Hysteresis deadband so rate doesn't oscillate around a threshold.
+      const cur=v.playbackRate;
+      const want=ahead>20?1.08:(ahead>12&&cur>1)?1.04:(ahead<6?1:cur);
+      if(Math.abs(cur-want)>0.01)v.playbackRate=want;
+    }else if(v.playbackRate!==1)v.playbackRate=1;
+    if(noProgress>3500&&t.msg.textContent==='')setMsg(t,'缓冲中…');
     if(noProgress>6000&&ahead>4&&now-t.lastRecoverAt>20000){
       // frozen but data buffered (MSE stuck): one skip toward live edge
       t.lastRecoverAt=now;t.recoverTried=true;noteBuffering(t);
@@ -519,21 +567,21 @@ function failover(t,why){
   const now=Date.now();
   t.failTimes=t.failTimes.filter(x=>now-x<60000);t.failTimes.push(now);
   if(t.failTimes.length>6){ // rapid cycle cap: cool down instead of thrashing
-    t.msg.textContent='网络不稳，等待重试…';destroyPlayer(t);
+    setMsg(t,'网络不稳，等待重试…');destroyPlayer(t);
     setTimeout(()=>{if(tiles.has(t.p.key)){t.failTimes=[];playTile(t,true)}},20000);return}
   // t.streams is already quality-filtered (target tier then lower, never above
   // the selected quality), so failover just walks the list.
   t.idx++;
-  if(t.idx<t.streams.length){t.msg.textContent='这条线不通（'+why+'），换线中…';attach(t)}
+  if(t.idx<t.streams.length){setMsg(t,'这条线不通（'+why+'），换线中…');attach(t)}
   else reResolve(t);
 }
 function nextLine(t){failover(t,'manual')}
 function reResolve(t){
   if(t.dead)return;
   t.retries++;
-  if(t.retries>8){t.dead=true;destroyPlayer(t);t.msg.textContent='播放中断，点重连再试';return}
+  if(t.retries>8){t.dead=true;destroyPlayer(t);setMsg(t,'播放中断，点重连再试');return}
   const backoff=Math.min(30000,2000*Math.pow(2,t.retries-1))*(0.7+Math.random()*0.6);
-  t.msg.textContent='线路不稳，'+Math.round(backoff/1000)+'秒后重新连接…';
+  setMsg(t,'线路不稳，'+Math.round(backoff/1000)+'秒后重新连接…');
   destroyPlayer(t);
   setTimeout(()=>{if(tiles.has(t.p.key)&&!t.dead)playTile(t,true)},backoff);
 }
