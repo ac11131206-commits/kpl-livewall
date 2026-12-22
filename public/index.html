@@ -8,11 +8,14 @@
 <link rel="dns-prefetch" href="//open.douyucdn.cn">
 <link rel="dns-prefetch" href="//www.douyu.com">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0e13;color:#e8edf5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-header{position:sticky;top:0;z-index:20;background:#11161f;padding:10px 12px;min-height:57px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #222b3a}
+*{box-sizing:border-box}
+:root{--bg:#0b0e13;--panel:#11161f;--panel2:#141b27;--input:#1c2534;--border:#222b3a;--border2:#2c3a50;--text:#e8edf5;--muted:#93a4bb;--soft:#c8d4e6;--accent:#d92d20;--badge:#2c3a50}
+html[data-theme="light"]{--bg:#f4f6fa;--panel:#ffffff;--panel2:#ffffff;--input:#eef2f8;--border:#d7dee9;--border2:#c3cede;--text:#17202e;--muted:#5b6b82;--soft:#334155;--badge:#dbe4f0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--panel);padding:10px 12px;min-height:57px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--border)}
 header b{font-size:18px;margin-right:4px}.live-count{color:#ff5a5a;font-size:13px;min-width:64px}
-button,select,input{background:#1c2534;color:#e8edf5;border:1px solid #2c3a50;border-radius:8px;padding:7px 11px;font-size:14px}
-button:active{background:#2a3850}
+button,select,input{background:var(--input);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:7px 11px;font-size:14px}
+button:active{filter:brightness(1.25)}
 #btnAdd{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
 #wall{display:grid;gap:8px;padding:8px;grid-template-columns:1fr;--tile-min:320px}
 @media(min-width:640px){#wall[data-layout="auto"]{grid-template-columns:repeat(auto-fit,minmax(var(--tile-min),1fr))}
@@ -21,40 +24,40 @@ button:active{background:#2a3850}
 #wall[data-layout="main"]{grid-template-columns:1fr 1fr}#wall[data-layout="main"] .tile:first-child{grid-column:1/-1}}
 .tile{background:#000;border-radius:10px;overflow:hidden;position:relative}
 .tile video{width:100%;aspect-ratio:16/9;display:block;background:#000}
-.tile .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#141b27;font-size:13px;min-height:44px;flex-wrap:nowrap;overflow:hidden}
-.tile .bar button{flex:none;padding:5px 8px}.tile .bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}.tile .bar input.vol{width:72px;height:28px;padding:0;accent-color:#ff5a5a;touch-action:none}.tile .bar .mainbadge{background:#d92d20;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}.tile .bar .nm{font-weight:600}.tile .bar .tm{color:#93a4bb;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:var(--panel2);color:var(--text);font-size:13px;min-height:44px;flex-wrap:nowrap;overflow:hidden}
+.tile .bar button{flex:none;padding:5px 8px}.tile .bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}.tile .bar input.vol{width:72px;height:28px;padding:0;accent-color:#ff5a5a;touch-action:none}.tile .bar .mainbadge{background:#d92d20;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}.tile .bar .nm{font-weight:600}.tile .bar .tm{color:var(--muted);font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .msg{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#c8d4e6;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000;padding:12px;text-align:center}
 #dir{padding:8px 12px 40px}h2{font-size:16px;margin:14px 0 8px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;content-visibility:auto;contain-intrinsic-size:auto 400px}
-.card{content-visibility:auto;contain-intrinsic-size:auto 64px;background:#141b27;border:1px solid #222b3a;border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%;position:relative}
-.card .nm{font-weight:600;font-size:15px}.card .meta{color:#93a4bb;font-size:12px;margin-top:3px;word-break:break-all}
-.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#2c3a50;margin-left:6px;vertical-align:1px}
+.card{content-visibility:auto;contain-intrinsic-size:auto 64px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%;position:relative}
+.card .nm{font-weight:600;font-size:15px}.card .meta{color:var(--muted);font-size:12px;margin-top:3px;word-break:break-all}
+.badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--badge);margin-left:6px;vertical-align:1px}
 .badge.live{background:#d92d20;color:#fff}.badge.check{background:#7a5b00;color:#ffe9a8}
-.empty{color:#93a4bb;padding:24px;text-align:center}
-.team-h{font-size:15px;margin:18px 0 8px;color:#c8d4e6}
+.empty{color:var(--muted);padding:24px;text-align:center}
+.team-h{font-size:15px;margin:18px 0 8px;color:var(--soft)}
 .card.unrecorded{opacity:.45}
-.badge.none{background:#333d4d;color:#93a4bb}
+.badge.none{background:var(--badge);color:var(--muted)}
 .card .del{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px;background:#2a1620;border-color:#5a2436;color:#ff9db0}
-#addPanel{display:none;margin:8px;padding:14px;background:#141b27;border:1px solid #2c3a50;border-radius:12px}
+#addPanel{display:none;margin:8px;padding:14px;background:var(--panel2);border:1px solid var(--border2);border-radius:12px}
 #addPanel.open{display:block}
 #addPanel h3{margin:0 0 10px;font-size:16px}
 #addPanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 #addPanel input{flex:1;min-width:150px}
-#addPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
+#addPanel .hint{color:var(--muted);font-size:12px;line-height:1.6}
 #addErr{color:#ff9db0;font-size:13px;min-height:18px}
 #btnAddGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
 #stressPanel .row{display:none}
-#stressPanel{display:none;margin:8px;padding:14px;background:#141b27;border:1px solid #2c3a50;border-radius:12px}
+#stressPanel{display:none;margin:8px;padding:14px;background:var(--panel2);border:1px solid var(--border2);border-radius:12px}
 #stressPanel.open{display:block}#stressPanel h3{margin:0 0 10px;font-size:16px}
 #stressPanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
-#stressPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
+#stressPanel .hint{color:var(--muted);font-size:12px;line-height:1.6}
 #stressStatus{font-size:14px;line-height:1.7;white-space:pre-wrap}
-#stressReport{white-space:pre-wrap;word-break:break-word;background:#0b0e13;border:1px solid #222b3a;border-radius:8px;padding:10px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto;display:none}
+#stressReport{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto;display:none}
 #btnStressGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
 #btnOneClick{background:transparent;border-color:transparent;color:#5b6b82;font-size:12px;padding:4px 6px;margin-left:auto}
 #btnOneClick:disabled{opacity:.5}
-#ocBarWrap{display:none;height:10px;background:#0b0e13;border:1px solid #2c3a50;border-radius:6px;overflow:hidden;margin:8px 0}
+#ocBarWrap{display:none;height:10px;background:var(--bg);border:1px solid var(--border2);border-radius:6px;overflow:hidden;margin:8px 0}
 #ocBar{height:100%;width:0;background:#2ea043;transition:width 1s linear}
 /* While anything plays, drop compositing-expensive effects on iPhone:
    rounded-corner clipping of a video layer forces offscreen rendering,
@@ -62,16 +65,16 @@ button:active{background:#2a3850}
 body.playing .tile .msg{text-shadow:none}
 body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--input);border:1px solid var(--border2);color:var(--text);padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 05:45</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 06:15</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
-<button id="btnAllSound">全部开声</button><button id="btnAllMute">全部静音</button><label style="font-size:14px">声音 <select id="audioMode"><option value="mix">多路混音（默认）</option><option value="stable">稳定单路（备用）</option></select></label><button id="btnRefresh">全部刷新</button>
+<button id="btnAllSound" title="所有直播间同时出声">众声齐鸣</button><button id="btnAllMute" title="所有直播间静音，画面继续">万籁俱寂</button><label style="font-size:14px">主音量 <input id="masterVol" type="range" min="0" max="100" value="100" style="width:80px;vertical-align:middle" title="全局主音量（与每路音量相乘）"></label><label style="font-size:14px">声音 <select id="audioMode"><option value="mix">多路混音（默认）</option><option value="stable">稳定单路（备用）</option></select></label><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
 <select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
 <option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
 <label style="font-size:14px">大小 <input id="tileSize" type="range" min="240" max="640" step="20" value="320" style="width:90px;vertical-align:middle" title="自动布局下每个直播间的大小"></label>
-<button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnFs">全屏</button><button id="btnOneClick" title="测试（约5分钟）">测试</button></header>
+<button id="btnTheme" title="切换白天/夜晚模式">夜晚</button><button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnFs">全屏</button><button id="btnOneClick" title="测试（约7分钟）">测试</button></header>
 <div id="addPanel">
 <h3>添加直播间（想加哪个加哪个）</h3>
 <div class="row"><input id="addInput" placeholder="粘贴直播链接，或输入房间号/账号" autocomplete="off"></div>
@@ -86,7 +89,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 <div id="stressPanel">
 <h3>测试</h3>
 <div class="row"><button id="btnStressStop" disabled>取消测试</button><button id="btnStressCopy">复制报告</button><button id="btnStressClose">关闭</button></div>
-<div class="hint">只点一次，自动按顺序跑：单路60秒 → 双路60秒 → 三路180秒（含独立音量与单路静音自检），共约5分钟。每阶段单独出报告。测试会清空当前墙面，结束后恢复。</div>
+<div class="hint">只点一次，自动按顺序跑：三个房间各单路60秒 → 双路60秒 → 三路180秒（含独立音量与逐路静音自检），共约7分钟。每阶段单独出报告。测试会清空当前墙面，结束后恢复。</div>
 <div id="ocBarWrap"><div id="ocBar"></div></div><div id="stressStatus"></div><pre id="stressReport"></pre>
 </div>
 <section id="wall" data-layout="auto"><div class="empty" id="wallEmpty">点下方选手上墙播放（只播画面），或点「＋ 添加直播间」加任意房间</div></section>
@@ -103,8 +106,32 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-23 05:45';
+const APP_VERSION='v12-23 06:15';
 {const ve=document.getElementById('ver');if(ve)ve.textContent=APP_VERSION}
+// Day/night: saved preference wins; default follows system, else night
+// (the previous look). Switching only flips CSS vars -- playback,
+// players and audio graph are untouched.
+let themePref=localStorage.getItem('kpl-theme');
+if(themePref!=='light'&&themePref!=='dark')
+  themePref=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';
+function applyTheme(){document.documentElement.dataset.theme=themePref;
+  const b=document.getElementById('btnTheme');
+  if(b)b.textContent=themePref==='light'?'白天':'夜晚'}
+applyTheme();
+{const b=document.getElementById('btnTheme');
+ if(b)b.onclick=()=>{themePref=themePref==='light'?'dark':'light';
+   localStorage.setItem('kpl-theme',themePref);applyTheme();
+   toast(themePref==='light'?'白天模式':'夜晚模式')}}
+// Global master volume: final gain = master x per-tile volume. Stored
+// separately, never overwrites per-tile settings.
+let masterVol=parseFloat(localStorage.getItem('kpl-master-vol')??'1');
+if(!(masterVol>=0&&masterVol<=1))masterVol=1;
+function applyMasterVol(){if(typeof waMaster!=='undefined'&&waMaster)
+  waMaster.gain.value=masterVol}
+{const mv=document.getElementById('masterVol');
+ if(mv){mv.value=Math.round(masterVol*100);
+   mv.oninput=e=>{masterVol=Math.max(0,Math.min(1,+e.target.value/100));
+     localStorage.setItem('kpl-master-vol',String(masterVol));applyMasterVol()}}}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMMS=!!window.ManagedMediaSource;
 const hasClassicMSE=!!window.MediaSource;
@@ -208,6 +235,7 @@ function volUnmute(st){ // explicit unmute: 0 -> prev/default, else keep
     :{vol:(st.prev>0?st.prev:0.6),prev:(st.prev>0?st.prev:0.6)};
 }
 function volGainTarget(st,wantSound){return wantSound?st.vol:0}
+// Final audible gain = masterVol x volGainTarget (master on waMaster).
 //__VOL_END__
 function loadStoredVolumes(){try{return JSON.parse(localStorage.getItem('kpl-volumes-v1')||'{}')}catch(e){return{}}}
 function persistTileVolume(t){ // delete+re-add restores this room's volume
@@ -220,13 +248,19 @@ function persistTileVolume(t){ // delete+re-add restores this room's volume
 // Rebuild/reconnect reuses the same tile state + nodes, so volume
 // survives; a fresh node is initialised from t.waVol in ensureTileNodes.
 function applyGain(t){
-  const target=volGainTarget({vol:t.waVol??.6},t.wantSound);
-  t.gainTarget=target;
+  const target=t.userPaused?0:volGainTarget({vol:t.waVol??.6},t.wantSound);
+  t.gainTarget=target;t.gainSetAt=Date.now();
   if(t.waGain&&waCtx){
+    // v06:15: setTargetAtTime alone left actual Gain at 0.90/0.525/0.30
+    // when 0.60 was set (exponential ramp + stale g.value readback in
+    // WebKit, restarted by repeated calls). Ramp briefly, then LAND
+    // exactly on target with a scheduled setValueAtTime: after 120ms
+    // gain.value === target, verifiable. Single source of truth:
+    // user setting t.waVol -> this target -> GainNode -> diag readback.
     try{const g=t.waGain.gain,now=waCtx.currentTime;
       g.cancelScheduledValues(now);
-      g.setValueAtTime(g.value,now);
-      g.setTargetAtTime(target,now,0.03);
+      g.setTargetAtTime(target,now,0.015);
+      g.setValueAtTime(target,now+0.12);
     }catch(e){t.waGain.gain.value=target}
   }else if(audioMode!=='mix'&&!t.waSrc&&t.video){
     t.video.volume=t.waVol??.6; // stable native path (iPad/desktop)
@@ -558,12 +592,12 @@ async function waSelfTestTone(){const ctx=ensureAudioCtx();if(!ctx)return waTone
   }catch(e){waToneResult={ok:false,why:String(e&&e.message||e),ctxState:ctx.state}}
   return waToneResult}
 function ensureAudioCtx(){
-  // Created/resumed ONLY from user gestures (全部开声/开声/一键测试 click,
+  // Created/resumed ONLY from user gestures (众声齐鸣/开声/测试 click,
   // pointerdown, visibility return). One ctx ever; one master gain bus.
   try{
     if(!waCtx){
       waCtx=new (window.AudioContext||window.webkitAudioContext)();
-      waMaster=waCtx.createGain();waMaster.gain.value=1;
+      waMaster=waCtx.createGain();waMaster.gain.value=masterVol;
       waMasterAnalyser=makeAnalyser(waCtx);waPreDestAnalyser=makeAnalyser(waCtx);
       waMaster.connect(waMasterAnalyser);waMasterAnalyser.connect(waPreDestAnalyser);
       waPreDestAnalyser.connect(waCtx.destination);
@@ -843,7 +877,7 @@ function ensureTileNodes(t){
 }
 function apEnsureNodes(t){return ensureTileNodes(t)}
 function apScheduleBuffer(t,buffer,pts){
-  const ap=apState(t),ctx=waCtx;if(!ctx||!buffer)return;
+  const ap=apState(t),ctx=waCtx;if(!ctx||!buffer||t.userPaused)return;
   const d=apScheduleDecision(ctx.currentTime,pts,t.video.currentTime,ap.nextStart,buffer.duration);
   ap.lastPts=pts;ap.lastOffset=pts-t.video.currentTime;
   if(d.drop){ap.dropped++;ap.dropWhy=d.why||'';return}
@@ -853,7 +887,7 @@ function apScheduleBuffer(t,buffer,pts){
   src.onended=()=>{ap.sources.delete(src);try{src.disconnect()}catch(e){}};
   ap.sources.add(src);
   try{src.start(d.at)}catch(e){ap.dropped++;return}
-  ap.nextStart=d.at+buffer.duration;ap.scheduled++;ap.lastSchedAt=Date.now();ap.queueAhead=Math.max(0,ap.nextStart-ctx.currentTime);
+  ap.nextStart=d.at+buffer.duration;ap.scheduled++;ap.schedSec=(ap.schedSec||0)+buffer.duration;ap.lastSchedAt=Date.now();ap.queueAhead=Math.max(0,ap.nextStart-ctx.currentTime);
 }
 function apFlushBatch(t){
   const ap=apState(t);if(!ap.batch.length||!t.apConfig)return;
@@ -1028,6 +1062,11 @@ function apSetEnabled(t,on){
   ap.enabled=false;t.waActive=false;applyGain(t);
   return true;
 }
+function apStopScheduled(t){ // user pause: drop queued audio, keep decoding state
+  const ap=apState(t);ap.batch=[];ap.batchPts=null;ap.batchDur=0;ap.nextStart=0;
+  for(const src of [...ap.sources]){try{src.stop()}catch(e){}}
+  ap.sources.clear();
+}
 function apStop(t){ // teardown only: stop scheduled sources
   const ap=apState(t);ap.enabled=false;t.waActive=false;
   ap.batch=[];ap.batchPts=null;ap.batchDur=0;ap.nextStart=0;
@@ -1049,12 +1088,17 @@ function apDiag(t){
       +' ASC='+(cfg.config?[...cfg.config].map(x=>x.toString(16).padStart(2,'0')).join(''):'无')):'未捕获init段')
     +' 段='+(ap.segments||0)+' AAC输入='+(ap.framesIn||0)+' 解码成功='+(ap.framesDecoded||0)
     +' 解码失败='+(ap.framesFailed||0)+' PCM帧='+(ap.pcmFrames||0)
-    +' 已排程='+(ap.scheduled||0)+' 丢弃='+(ap.dropped||0)+(ap.dropWhy?'('+ap.dropWhy+')':'')+' 重同步='+(ap.resyncs||0)+' 解码队列='+(ap.decodePending||0)+' 排程提前='+(ap.queueAhead!=null?ap.queueAhead.toFixed(2)+'s':'-')
+    +' PCM时长约'+(((ap.pcmFrames||0)/(cfg?cfg.sampleRate:44100))).toFixed(1)+'秒 已排程='+(ap.scheduled||0)+'次/'+(ap.schedSec||0).toFixed(1)+'秒 队列深度='+(ap.sources?ap.sources.size:0)+' 丢弃='+(ap.dropped||0)+(ap.dropWhy?'('+ap.dropWhy+')':'')+' 重同步='+(ap.resyncs||0)+' 解码队列='+(ap.decodePending||0)+' 排程提前='+(ap.queueAhead!=null?ap.queueAhead.toFixed(2)+'s':'-')
     +' 最后时间戳='+(ap.lastPts!=null?ap.lastPts.toFixed(2)+'s':'-')
     +' 音画偏移='+(ap.lastOffset!=null?ap.lastOffset.toFixed(2)+'s':'-')
     +' Gain='+(t.waGain?t.waGain.gain.value.toFixed(3):'无')+'(目标音量'+Math.round((t.waVol??.6)*100)+'%)'
-    +' 单路RMS(增益前)='+f(analyserRms(t.waSrcAnalyser))+' 单路RMS(增益后)='+f(analyserRms(t.waPostAnalyser))
-    +' 主总线RMS='+f(analyserRms(waMasterAnalyser))+' 输出前RMS='+f(analyserRms(waPreDestAnalyser))
+    +' RMS瞬时(此刻2048采样窗): 源(增益前)='+f(analyserRms(t.waSrcAnalyser))+' 增益后='+f(analyserRms(t.waPostAnalyser))
+    +' 主总线='+f(analyserRms(waMasterAnalyser))+' 输出前='+f(analyserRms(waPreDestAnalyser))
+    +' RMS阶段均值(1秒采样窗): 源='+((t.stats.rmsN)?(t.stats.rmsSum/t.stats.rmsN).toFixed(4)+'('+t.stats.rmsN+'秒窗)':'无采样')
+    +' 有声秒='+(t.stats.soundSamples||0)+' 连续静音='+(t.stats.audioSilentSamples||0)+'秒'
+    +' 链路判定: 已解码='+(ap.framesDecoded>0?'是':'否')+' 已排程='+(ap.scheduled>0?'是':'否')
+    +' 到达输出节点前='+(analyserRms(waPreDestAnalyser)>0.0005?'此刻有信号':'此刻无信号(看阶段均值)')
+    +' 设备扬声器实际发声=网页无法直接验证(需人耳确认，不用自检音代替)'
     +' ctx='+(waCtx?waCtx.state+'/'+waCtx.sampleRate+'Hz':'未创建')
     +(ap.err?' 错误='+ap.err:'');
 }
@@ -1176,6 +1220,22 @@ function setMainAudio(t){
   for(const o of tiles.values()){o.wantSound=(o===t);applySound(o)}
   toast(t.p.name+' 已设为主声音（其他路静音播画面）');saveWallSoon();
 }
+function setUserPaused(t,on){
+  // Per-tile pause: picture + sound of THIS tile only. No destroy, no
+  // re-resolve: resume is play() on the same player, volume untouched.
+  t.userPaused=!!on;
+  const b=t.el.querySelector('.pp');if(b)b.textContent=t.userPaused?'继续':'暂停';
+  if(t.userPaused){
+    progPause(t,'user-pause:用户暂停本路');
+    apStopScheduled(t);applyGain(t); // silence scheduled audio now
+    setMsg(t,'已暂停，点「继续」恢复');
+  }else{
+    setMsg(t,'');t.pausedSince=0;t.lastProgressAt=Date.now();
+    applyGain(t); // restore this tile's gain from its saved volume
+    if(t.video.paused)t.video.play().catch(()=>{});
+  }
+  syncBar(t);
+}
 function setSound(t,on){
   t.unmuteCount=(t.unmuteCount||0)+(on?1:0);
   if(on&&audioMode==='stable'){setMainAudio(t);return}
@@ -1222,7 +1282,7 @@ function resumeTile(t){
     else if(t.player&&t.player.startLoad)t.player.startLoad(-1);}catch(e){}
   if(t.video.paused)t.video.play().catch(()=>{});
 }
-// Stagger 全部开声: activating two iOS audio sessions in the same tick can
+// Stagger 众声齐鸣: activating two iOS audio sessions in the same tick can
 // make Safari pause one element; 350ms apart avoids the fight.
 $('#btnAllSound').onclick=()=>{ensureAudioCtx(); // user gesture: ctx resume here
   if(audioMode==='stable'){const t=[...tiles.values()].find(x=>x.p.key===mainAudioKey)||[...tiles.values()][0];
@@ -1230,11 +1290,24 @@ $('#btnAllSound').onclick=()=>{ensureAudioCtx(); // user gesture: ctx resume her
   // Picture first (tiles already playing muted), then enable gains
   // staggered so decoders/ctx settle one by one.
   [...tiles.values()].forEach((t,i)=>setTimeout(()=>setSound(t,true),i*350))};
-$('#btnAllMute').onclick=()=>{for(const t of tiles.values()){t.wantSound=false;applySound(t);persistTileVolume(t)}saveWallSoon();toast('已全部静音，画面继续播放')};
+$('#btnAllMute').onclick=()=>{for(const t of tiles.values()){t.wantSound=false;applySound(t);persistTileVolume(t)}saveWallSoon();toast('万籁俱寂，画面继续播放')};
 {const sel=$('#audioMode');sel.value=audioMode;sel.onchange=e=>setAudioMode(e.target.value,true)}
 
-let elGenSeq=0; // video element generation id: proves layout/switch never recreates element
-function progPause(t,origin){t._pauseOrigin={origin,at:Date.now()};t.video.pause()}
+let elGenSeq=0,playerSeq=0; // video element / player instance generation ids
+// Lifecycle trace: every pause()/load()/src-remove/destroyPlayer with
+// caller stack, time, player instance id and element generation, so a
+// pause is never blamed on 'muted-external' when our own code did it.
+function traceLife(t,what){
+  t.lifeLog=t.lifeLog||[];
+  let stack='';try{stack=(new Error().stack||'').split('\n').slice(2,5)
+    .map(x=>x.trim().replace(/^at\s+/,'').slice(0,70)).join(' <- ')}catch(e){}
+  t.lifeLog.push(new Date().toLocaleTimeString()+' '+what
+    +' player#'+(t.playerId||0)+' elGen'+t.elGen+' gen'+t.gen
+    +' ct'+t.video.currentTime.toFixed(1)+' rs'+t.video.readyState
+    +(stack?' 调用栈:'+stack:''));
+  if(t.lifeLog.length>25)t.lifeLog.shift();
+}
+function progPause(t,origin){traceLife(t,'pause() '+origin);t._pauseOrigin={origin,at:Date.now()};t.video.pause()}
 //__PAUSE_START__
 // Pause-source classification (pure, unit-simulated). Every pause event is
 // logged with origin+state; counts are NEVER hidden or zeroed.
@@ -1263,7 +1336,7 @@ function addTile(p,opts={}){
   el.innerHTML=`<video playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback preload="auto"></video><div class="msg">解析中…</div>
   <div class="bar"><span class="nm">${esc(p.name)}</span><span class="badge">${PLAT[p.platform]||''}</span>
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
-  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="mvL" title="往前移">◀</button><button class="mvR" title="往后移">▶</button><button class="rm">✕</button></div>`;
+  <button class="q" title="切换清晰度">流畅</button><button class="pp" title="暂停/继续这一路（画面+声音）">暂停</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="mvL" title="往前移">◀</button><button class="mvR" title="往后移">▶</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,elGen:++elGenSeq,pauseLog:[],video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null,stats:{bornAt:Date.now(),samples:0,playingSamples:0,waitingCount:0,lastSampleCt:null,droppedBase:null,droppedLatest:null,totalLatest:null,audioSilentSamples:0,audioBytesPrev:null,audioBytesDelta:null,videoBytesDelta:null}};
   if(p.platform==='huya')t.video.crossOrigin='anonymous'; // before any src: tap must not be tainted (Huya ACAO:* verified)
@@ -1278,6 +1351,7 @@ function addTile(p,opts={}){
   if(tiles.size>=2&&opts.quality==null)t.quality=0; // >=3 tiles: auto lowest tier
   if(audioMode==='stable'&&t.wantSound){const other=[...tiles.values()].some(o=>o.wantSound);if(other||(mainAudioKey&&mainAudioKey!==p.key)){t.wantSound=false;t.video.muted=true}else mainAudioKey=p.key}
   el.querySelector('.snd').onclick=()=>setSound(t,!t.wantSound);
+  el.querySelector('.pp').onclick=()=>setUserPaused(t,!t.userPaused);
   {const sl=el.querySelector('.vol');
    const onVol=e=>{e.stopPropagation();setTileVolume(t,+e.target.value/100)};
    sl.addEventListener('input',onVol);
@@ -1285,7 +1359,7 @@ function addTile(p,opts={}){
    for(const ev of['pointerdown','touchstart','click','dblclick'])
      sl.addEventListener(ev,e=>e.stopPropagation(),{passive:true});}
   // Tap a system-paused tile to resume it (see watchdog anti-fight below).
-  t.video.addEventListener('click',()=>{if(t.video.paused&&!t.dead){t.systemPauses=[];
+  t.video.addEventListener('click',()=>{if(t.userPaused){setUserPaused(t,false);return}if(t.video.paused&&!t.dead){t.systemPauses=[];
     t.resumeTries=0;t.waGiveUp=false;
     // Manual tap = fresh start: reset auto-resume budget/log.
     t.autoResumeStreak=0;t.autoResumeLog=[];t.autoResumeStopped=false;
@@ -1323,7 +1397,7 @@ function addTile(p,opts={}){
       ' 页面='+(document.hidden?'后台':'前台')+' 其他路['+(others||'无')+'] elGen'+t.elGen;
     t.pauseLog=t.pauseLog||[];t.pauseLog.push(rec);
     if(t.pauseLog.length>30)t.pauseLog.shift();
-    if(cls.kind==='programmatic'){t.progPauseCount=(t.progPauseCount||0)+1;return}
+    if(cls.kind==='programmatic'||t.userPaused){t.progPauseCount=(t.progPauseCount||0)+1;return}
     if(!t.started||t.suspended||t.dead)return;
     if(cls.kind==='recent-sound-switch'){t.soundSwitchPauseCount=(t.soundSwitchPauseCount||0)+1;return}
     if(cls.kind==='muted-external')t.mutedPauseCount=(t.mutedPauseCount||0)+1;
@@ -1340,9 +1414,9 @@ function addTile(p,opts={}){
   el.querySelector('.dg').onclick=()=>copyDiag(t);
   el.querySelector('.mvL').onclick=()=>moveTile(t,-1);
   el.querySelector('.mvR').onclick=()=>moveTile(t,1);
-  el.querySelector('.re').onclick=()=>{t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
-  el.querySelector('.rm').onclick=()=>{clearTimeout(t.offTimer);if(t.io)t.io.disconnect();cleanupAudio(t);destroyPlayer(t);el.remove();tiles.delete(p.key);if(mainAudioKey===p.key)mainAudioKey=null;saveWall()};
-  t.video.addEventListener('playing',()=>{setMsg(t,'');t.started=true;t.pausedSince=0;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now();if(!t.playingSince)t.playingSince=Date.now()});
+  el.querySelector('.re').onclick=()=>{t.userPaused=false;const pb=el.querySelector('.pp');if(pb)pb.textContent='暂停';t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
+  el.querySelector('.rm').onclick=()=>{clearTimeout(t.offTimer);if(t.io)t.io.disconnect();cleanupAudio(t);destroyPlayer(t,'用户移除本路');el.remove();tiles.delete(p.key);if(mainAudioKey===p.key)mainAudioKey=null;saveWall()};
+  t.video.addEventListener('playing',()=>{if(!t.userPaused)setMsg(t,'');t.started=true;t.pausedSince=0;if(!t.stableSince)t.stableSince=Date.now();if(!t.playingSince)t.playingSince=Date.now()});
   t.video.addEventListener('timeupdate',()=>{const ct=t.video.currentTime;
     // currentTime regression = repeat-playback evidence (re-attach/seek-back).
     // Ignore the first 3s after attach (new timeline epoch per line).
@@ -1364,7 +1438,7 @@ function addTile(p,opts={}){
   if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('默认已是最低清晰度（流畅），多路播放更稳；可在顶部改清晰度')}
   {const cap=capacityEstimate();if(cap&&tiles.size>cap.best)toast('当前 '+tiles.size+' 路，超过本机实测估计约 '+cap.best+' 路，可能变卡（仍可继续添加，最多9路）')}
   if(isIOS&&p.platform==='douyu'&&[...tiles.values()].filter(o=>o.p.platform==='douyu').length>2)toast('斗鱼在iOS上走FLV转封装，超过2路容易卡，建议降低清晰度或减少斗鱼路数');
-  setTimeout(()=>playTile(t),tiles.size*350);
+  setTimeout(()=>{if(tiles.get(p.key)===t)playTile(t)},tiles.size*350);
   // Off-screen suspend must NEVER kill a tile Edward just added. On a phone
   // the 2nd tile sits partly below the fold; the old observer (no rootMargin,
   // instant suspend) unloaded it -> black/spinning while tile 1 played.
@@ -1435,13 +1509,14 @@ function diagLines(t){
     '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
     'MSE: classic='+hasClassicMSE+' MMS='+hasMMS+' disableRemotePlayback='+v.disableRemotePlayback+' hlsSupported='+(window.Hls?Hls.isSupported():'lib未加载')+' mpegtsSupported='+(window.mpegts?mpegts.isSupported():'lib未加载'),
     '混音管线: active='+!!t.waActive+' ctx='+(waCtx?waCtx.state:'未创建')+' masterGain='+(waMaster?waMaster.gain.value:'-')+' gain='+(t.waGain?t.waGain.gain.value:'-')+' elemVolume='+v.volume+' elemMuted='+v.muted+' rms='+(t.waRms!=null?t.waRms.toFixed(4):'-')+' rmsAvg='+(st.rmsN?(st.rmsSum/st.rmsN).toFixed(4):'无采样')+' 有声采样秒='+(st.soundSamples||0)+'/'+(st.rmsN||0)+' tapSilent='+!!t.waTapSilent+' resumes='+(t.resumeCount||0)+' crossOrigin='+(v.crossOrigin||'无')+' failed='+!!t.waFailed,
-    '音量: 滑块='+Math.round((t.waVol??.6)*100)+'% waVol='+(t.waVol??.6).toFixed(2)+' prevVol='+(t.prevVol??.6).toFixed(2)+' wantSound='+t.wantSound+' 静音状态='+(t.wantSound?'开声':'静音')+' gain目标='+(t.gainTarget!=null?t.gainTarget.toFixed(2):'-')+' gain实际='+(t.waGain?t.waGain.gain.value.toFixed(3):'无节点')+' C源RMS='+(analyserRms(t.waSrcAnalyser)!=null?analyserRms(t.waSrcAnalyser).toFixed(4):'无节点')+' D增益后RMS='+(analyserRms(t.waPostAnalyser)!=null?analyserRms(t.waPostAnalyser).toFixed(4):'无节点'),
+    '音量(单一来源:设定→GainNode→读回): 滑块='+Math.round((t.waVol??.6)*100)+'% waVol='+(t.waVol??.6).toFixed(2)+' 主音量='+masterVol.toFixed(2)+' 最终增益='+(masterVol*(t.userPaused?0:volGainTarget({vol:t.waVol??.6},t.wantSound))).toFixed(3)+' 用户暂停='+!!t.userPaused+' prevVol='+(t.prevVol??.6).toFixed(2)+' wantSound='+t.wantSound+' 静音状态='+(t.wantSound?'开声':'静音')+' gain目标='+(t.gainTarget!=null?t.gainTarget.toFixed(2):'-')+' gain实际='+(t.waGain?t.waGain.gain.value.toFixed(3):'无节点')+' C源RMS='+(analyserRms(t.waSrcAnalyser)!=null?analyserRms(t.waSrcAnalyser).toFixed(4):'无节点')+' D增益后RMS='+(analyserRms(t.waPostAnalyser)!=null?analyserRms(t.waPostAnalyser).toFixed(4):'无节点'),
     apDiag(t),
     audioChainDiag(t),
     '声音模式: '+audioMode+(audioMode==='stable'?' 主声音='+(mainAudioKey===t.p.key?'本路':'其他路'):'')+' 设备='+deviceClass+' 本机容量: '+capacityText(),
     '延迟估计: 缓冲ahead '+info.ahead.toFixed(1)+'s（直播延迟≈ahead+分片时长，未含CDN源站延迟） 首帧 '+(t.firstFrameMs??'?')+'ms 重连/换线 '+(t.failoverCount||0)+'次 解析重试 '+t.retries,
     '暂停统计: 系统仲裁候选'+(t.pauseCount||0)+' 声音切换后暂停'+(t.soundSwitchPauseCount||0)+' 错误/缓冲/静音暂停'+(t.errorPauseCount||0)+' 程序主动暂停'+(t.progPauseCount||0)+' 自动恢复streak='+(t.autoResumeStreak||0)+' 已停止自动恢复='+!!t.autoResumeStopped+' 上次连续播放'+(t.lastContinuousMs?Math.round(t.lastContinuousMs/100)/10+'秒':'-')+' video元素代次elGen='+t.elGen+' 监听器绑定次数='+(t._listenersBound||0)+' 直播源故障='+!!t.sourceFault+' 已试线路['+[...(t.triedLines||[])].join(',')+']',
     '暂停事件日志(全部,不隐藏):\n'+((t.pauseLog||[]).join('\n')||'无'),
+    '生命周期追踪(pause/load/src移除/destroyPlayer调用来源):\n'+((t.lifeLog||[]).join('\n')||'无'),
     '卡顿分类: 系统暂停'+((t.stallKinds||{}).system||0)+' 网络'+((t.stallKinds||{}).network||0)+' 解码'+((t.stallKinds||{}).decode||0)+' 缓冲'+((t.stallKinds||{}).buffer||0)+' currentTime回退'+(t.regressions||0)+'次',
     '线路统计: '+Object.entries(t.lineStats||{}).map(([k,x])=>k+' 首帧'+(x.firstMs??'?')+'ms 错'+x.errors+' 好'+x.ok).join(' | '),
     '最近错误: '+(t.lastError||'无'),
@@ -1478,7 +1553,14 @@ $('#btnWallDiag').onclick=copyWallDiag;
 function syncBar(t){t.el.querySelector('.snd').textContent=t.wantSound?'静音':'开声';const b=t.el.querySelector('.mainbadge');if(b)b.hidden=!(audioMode==='stable'&&t.wantSound&&mainAudioKey===t.p.key)}
 function syncQualityBtn(t){const b=t.el.querySelector('.q');if(!b)return;
   b.textContent=(t.actualTier!=null&&t.actualTier!==t.quality)?QLABEL[t.actualTier]+'·仅此档':QLABEL[t.quality]}
-function destroyPlayer(t){apReset(t);t._pauseOrigin={origin:'destroyPlayer:播放器销毁+src移除',at:Date.now()};clearTimeout(t.stallTimer);clearTimeout(t.reTimer);t.reTimer=null;t.watchdog=null;t.gen++;t.video.playbackRate=1;
+function destroyPlayer(t,why){
+  // Fresh tile (no player, no src/srcObject): teardown load() only
+  // manufactures a spurious pause event (路1单路 '首次暂停来自
+  // destroyPlayer' was attach()'s own fresh-element teardown).
+  const fresh=!t.player&&!t.video.getAttribute('src')&&!t.video.srcObject;
+  traceLife(t,'destroyPlayer('+(why||'未注明')+')'+(fresh?' fresh跳过teardown':''));
+  apReset(t);t._pauseOrigin={origin:'destroyPlayer:播放器销毁+src移除',at:Date.now()};clearTimeout(t.stallTimer);clearTimeout(t.reTimer);t.reTimer=null;t.watchdog=null;t.gen++;t.video.playbackRate=1;
+  if(fresh){t.video.onerror=null;t.video.onplaying=null;t.video.oncanplay=null;return}
   // Full teardown BEFORE any protocol switch: old mpegts/hls instance must
   // never fight the new attach over the same video element.
   if(t.player){const pl=t.player;t.player=null;
@@ -1489,7 +1571,7 @@ function destroyPlayer(t){apReset(t);t._pauseOrigin={origin:'destroyPlayer:播�
     try{pl.detachMedia&&pl.detachMedia()}catch(e){}
     try{pl.destroy()}catch(e){}}
   t.video.onerror=null;t.video.onplaying=null;t.video.oncanplay=null;
-  t.video.removeAttribute('src');t.video.load()}
+  traceLife(t,'src移除+load()');t.video.removeAttribute('src');try{t.video.srcObject=null}catch(e){}t.video.load()}
 // ---- line health memory: start on last-good line, skip recently-failed lines ----
 // v2 key: v1 health demoted HLS lines behind FLV on iOS (lag/repeat); drop it.
 try{localStorage.removeItem('kpl-line-health')}catch(e){}
@@ -1571,7 +1653,7 @@ async function playTile(t,force){
     let r;try{r=await fetch(`/api/resolve?platform=${t.p.platform}&room=${encodeURIComponent(t.p.room)}${force?'&fresh=1':''}`,{signal:ctl.signal})}
     finally{clearTimeout(kill)}
     const d=await r.json();
-    if(gen!==t.gen)return;
+    if(gen!==t.gen||tiles.get(t.p.key)!==t)return; // stale tile object
     if(!d.live||!d.streams||!d.streams.length){setMsg(t,d.message||'未开播');return}
     t.allStreams=d.streams;preconnectStreams(d.streams);t.triedLines=new Set();t.sourceFault=false;
     t.streams=orderStreams(t,d.streams);t.idx=0;t.resolveMs=Date.now()-t0;attach(t);
@@ -1640,7 +1722,8 @@ function bufferInfo(v){
 }
 function bufferEnd(v){try{return v.buffered.length?v.buffered.end(v.buffered.length-1):0}catch(e){return 0}}
 async function attach(t){
-  destroyPlayer(t);const gen=t.gen;
+  if(tiles.get(t.p.key)!==t)return; // removed/replaced tile: never attach
+  destroyPlayer(t,'attach前清理旧播放器');const gen=t.gen;t.playerId=++playerSeq;traceLife(t,'attach player#'+t.playerId);
   const s=t.streams[t.idx];if(!s){reResolve(t);return}
   t.started=false;t.stableSince=0;t.recoverTried=false;
   t.lastTime=-1;t.lastProgressAt=Date.now();t.lastBufferEnd=0;t.lastBufferAt=Date.now();t.attachAt=Date.now();
@@ -1673,7 +1756,7 @@ async function attach(t){
       return}
     errorHandled=true;t.lastFatalAt=Date.now();stallKind(t,/decode|media/i.test(why)?'decode':'network');logErr(t,'fatal '+why);failover(t,why);
   };
-  v.onplaying=()=>{if(gen!==t.gen)return;if(!t.started){t.firstFrameMs=Date.now()-t.attachAt;t.lineStats=t.lineStats||{};const lk=s.type+' '+s.label;t.lineStats[lk]=t.lineStats[lk]||{errors:0,ok:0};t.lineStats[lk].firstMs=t.firstFrameMs;t.lineStats[lk].ok++}t.started=true;t.sourceFault=false;t.exhaustedOnce=false;setMsg(t,'');t.lastProgressAt=Date.now();
+  v.onplaying=()=>{if(gen!==t.gen)return;if(!t.started){t.firstFrameMs=Date.now()-t.attachAt;t.lineStats=t.lineStats||{};const lk=s.type+' '+s.label;t.lineStats[lk]=t.lineStats[lk]||{errors:0,ok:0};t.lineStats[lk].firstMs=t.firstFrameMs;t.lineStats[lk].ok++}t.started=true;t.sourceFault=false;t.exhaustedOnce=false;setMsg(t,'');/* v06:15: do NOT reset lastProgressAt on 'playing' -- gentle resume firing playing at ct0.3 reset the no-progress clock every 8s, so wedged escalation never fired (路1单路60秒死循环). Progress = currentTime advance, watchdog only. */
     if(!t.stableSince)t.stableSince=Date.now();markLine(t,s,true);
     // Restore sound after a muted-autoplay fallback (e.g. protocol switch):
     // Edward already asked for sound on this tile, don't silently lose it.
@@ -1687,7 +1770,7 @@ async function attach(t){
   if(s.type==='hls'&&!t.useHlsJs&&(isIOS&&v.canPlayType('application/vnd.apple.mpegurl'))){v.preload='auto';v.src=s.url;tryPlay()}
   else if(s.type==='hls'){
     if(await loadLib('hls')&&Hls.isSupported()){
-      if(gen!==t.gen)return;
+      if(gen!==t.gen||tiles.get(t.p.key)!==t)return;
       // Converted (2nd-unmuted) tile: light remux-only config. Low-latency
       // mode OFF (it chases the edge and judders), small 10s buffer,
       // sync 3 segments from live edge, transmux in a worker.
@@ -1728,7 +1811,7 @@ async function attach(t){
       return;
     }
     if(await loadLib('flv')&&window.mpegts&&mpegts.isSupported()){
-      if(gen!==t.gen)return;
+      if(gen!==t.gen||tiles.get(t.p.key)!==t)return;
       t.player=mpegts.createPlayer({type:'flv',url:s.url,isLive:true,hasAudio:true,hasVideo:true},
         {enableStashBuffer:true,stashInitialSize:384*1024,lazyLoad:false,
          // Less frequent SourceBuffer cleanup: each removal can stall appends.
@@ -1810,7 +1893,7 @@ setInterval(()=>{
      st.audioSilentSamples=silent?st.audioSilentSamples+1:0;
     }
     if(document.hidden)continue;
-    const w=t.watchdog;if(!w||w.gen!==t.gen||t.dead||t.suspended)continue;
+    const w=t.watchdog;if(!w||w.gen!==t.gen||t.dead||t.suspended||t.userPaused)continue;
     const v=t.video;
     if(v.currentTime>t.lastTime+0.05){t.lastTime=v.currentTime;t.lastProgressAt=now;t.resumeTries=0;
       if(!v.paused&&!t.playingSince)t.playingSince=now;
@@ -1863,8 +1946,15 @@ setInterval(()=>{
       }
     }
     {const ap=t.ap;if(ap&&ap.enabled&&ap.batch.length&&ap.batchAt&&now-ap.batchAt>700)apFlushBatch(t);
-     if(audioMode==='mix'&&t.waGain&&t.wantSound&&Math.abs((t.gainTarget??-1)-(t.waVol??.6))>0.001){
-       logErr(t,'gain目标异常('+(t.gainTarget??'-')+')已自愈到音量'+(t.waVol??.6));applyGain(t)}}
+     if(audioMode==='mix'&&t.waGain){
+       const want=t.userPaused?0:volGainTarget({vol:t.waVol??.6},t.wantSound);
+       if(Math.abs((t.gainTarget??-1)-want)>0.001){
+         logErr(t,'gain目标异常('+(t.gainTarget??'-')+')已自愈到'+want);applyGain(t)}
+       else if(Math.abs(t.waGain.gain.value-want)>0.02&&now-(t.gainSetAt||0)>1000){
+         // Actual node drifted from the single source of truth: correct
+         // and log (never silently show 60% while Gain is 0.9).
+         logErr(t,'gain实际漂移 '+t.waGain.gain.value.toFixed(3)+'≠设定'+want.toFixed(2)+'，已纠正');
+         applyGain(t)}}}
     const binfo=bufferInfo(v);const be=binfo.lastEnd;
     if(be>t.lastBufferEnd+0.1){t.lastBufferEnd=be;t.lastBufferAt=now}
     // Force-clear: not paused + data ready + buffered ahead = picture is
@@ -1876,6 +1966,15 @@ setInterval(()=>{
     if(!t.started){
       if(now-t.attachAt>12000&&noBuffer>8000)w.onFatal('startup-timeout');
       continue;
+    }
+    // Started (playing fired) but currentTime never advanced and no
+    // audio segments arrived: wedged startup, fail over instead of
+    // gentle-resume looping (路1单路 ct0.3/AAC0 pattern).
+    if(v.currentTime<1&&now-t.attachAt>20000&&now-t.lastProgressAt>15000
+        &&!(t.ap&&t.ap.framesIn>0)){
+      logErr(t,'起播卡死 ct'+v.currentTime.toFixed(1)+' AAC输入'+((t.ap||{}).framesIn||0)+'，换线');
+      traceLife(t,'watchdog起播卡死->onFatal startup-wedged');
+      w.onFatal('startup-wedged');continue;
     }
     if(v.paused){
       // Anti-fight: if iOS keeps pausing this element (audio-session
@@ -1889,22 +1988,30 @@ setInterval(()=>{
       // after 5s paused. Genuine network stall (20s no progress while
       // not paused / fatal error) still reconnects via onFatal below.
       if(audioMode==='mix'){
+        // Bounded escalation FIRST (v06:15): >=3 gentle resumes with
+        // 20s+ zero currentTime progress = wedged player/line. The old
+        // else-if order + playing-event clock reset made this dead code.
+        if(v.muted&&(t.gentleTries||0)>=3&&now-t.lastProgressAt>20000){
+          t.gentleTries=0;logErr(t,'静音路反复暂停恢复无效（无进展'+Math.round((now-t.lastProgressAt)/1000)+'秒），重连本路');
+          traceLife(t,'watchdog升级重连 muted-paused-wedged');
+          w.onFatal('muted-paused-wedged');continue;
+        }
         const decision=mixWatchdogDecision({paused:true,muted:v.muted,
           pausedForMs:now-(t.pausedSince||now),
           sinceLastGentleMs:now-(t.lastGentleResumeAt||0)});
         if(decision==='gentle-once'){
+          // Resume only a VALID player instance; play() on an element
+          // with no player/src/srcObject can never progress.
+          if(!t.player&&!v.getAttribute('src')&&!v.srcObject){
+            logErr(t,'恢复前发现播放器实例无效（无player/src），重新解析本路');
+            traceLife(t,'gentle恢复跳过:实例无效->playTile');
+            t.lastGentleResumeAt=now;playTile(t,true);continue;
+          }
           t.lastGentleResumeAt=now;t.resumeCount=(t.resumeCount||0)+1;
           t.gentleTries=(t.gentleTries||0)+1;
           logErr(t,'混音模式恢复尝试#'+t.gentleTries+'（暂停'+Math.round((now-(t.pausedSince||now))/1000)+'秒 muted='+v.muted+' 无进展'+Math.round((now-t.lastProgressAt)/1000)+'秒）');
           v.play().catch(e=>{t.playRejects=(t.playRejects||0)+1;
             logErr(t,'play()被拒:'+(e&&e.name||e)+' '+(e&&e.message||''))});
-        }else if(v.muted&&(t.gentleTries||0)>=3&&now-t.lastProgressAt>25000){
-          // Bounded escalation: >=3 resume episodes (gentleTries only
-          // resets after 10s continuous play, not on 'playing') with
-          // 25s+ zero progress = wedged player/line: reconnect THIS
-          // tile only (failover caps total retries, never infinite).
-          t.gentleTries=0;logErr(t,'静音路反复暂停恢复无效（无进展'+Math.round((now-t.lastProgressAt)/1000)+'秒），重连本路');
-          w.onFatal('muted-paused-wedged');
         }else if(sp.length>=2&&t.msg.textContent==='')
           setMsg(t,'系统暂停了这一路（已记录），点画面可继续');
         continue;
@@ -2015,7 +2122,7 @@ function failover(t,why){
   t.triedLines=t.triedLines||new Set();if(s)t.triedLines.add(s.type+' '+s.label);
   t.failTimes=t.failTimes.filter(x=>now-x<60000);t.failTimes.push(now);
   if(t.failTimes.length>6){ // rapid cycle cap: cool down instead of thrashing
-    setMsg(t,'网络不稳，等待重试…');destroyPlayer(t);
+    setMsg(t,'网络不稳，等待重试…');destroyPlayer(t,'failover快速循环冷却');
     clearTimeout(t.reTimer);
     t.reTimer=setTimeout(()=>{if(tiles.has(t.p.key)){t.failTimes=[];t.triedLines=new Set();playTile(t,true)}},20000);return}
   // Next untried line only; never loop back onto a line that just failed
@@ -2030,7 +2137,7 @@ function failover(t,why){
   // expired). Second consecutive: declare source fault, slow retry, and
   // let stress verdict exclude it from device-capacity judgement.
   if(!t.exhaustedOnce){t.exhaustedOnce=true;reResolve(t);return}
-  t.sourceFault=true;destroyPlayer(t);
+  t.sourceFault=true;destroyPlayer(t,'直播源故障全线无效');
   setMsg(t,'直播源故障：所有线路均无效（'+why+'），60秒后慢重试，可点重连');
   stressEvent(t,'直播源故障（所有线路无效，不计设备容量）');
   logErr(t,'直播源故障：已试 '+[...t.triedLines].join(','));
@@ -2042,10 +2149,10 @@ function reResolve(t){
   stressEvent(t,'重新解析直播间');
   if(t.dead)return;
   t.retries++;
-  if(t.retries>8){t.dead=true;destroyPlayer(t);setMsg(t,'播放中断，点重连再试');return}
+  if(t.retries>8){t.dead=true;destroyPlayer(t,'重连次数耗尽');setMsg(t,'播放中断，点重连再试');return}
   const backoff=Math.min(30000,2000*Math.pow(2,t.retries-1))*(0.7+Math.random()*0.6);
   setMsg(t,'线路不稳，'+Math.round(backoff/1000)+'秒后重新连接…');
-  destroyPlayer(t);
+  destroyPlayer(t,'reResolve退避重连');
   clearTimeout(t.reTimer);
   t.reTimer=setTimeout(()=>{if(tiles.has(t.p.key)&&!t.dead)playTile(t,true)},backoff);
 }
@@ -2114,13 +2221,13 @@ function stressPickRooms(mode,need,excludeKeys){
 function stressRemoveTile(key){
   const t=tiles.get(key);if(!t)return;
   clearTimeout(t.offTimer);if(t.io)t.io.disconnect();
-  cleanupAudio(t);destroyPlayer(t);t.el.remove();tiles.delete(key);
+  cleanupAudio(t);destroyPlayer(t,'测试移除/换阶段');t.el.remove();tiles.delete(key);
   if(mainAudioKey===key)mainAudioKey=null;
 }
 function stressSnapshot(t){
   const st=t.stats,ap=t.ap||{};
   return{key:t.p.key,name:testLabelOf(t),platform:t.p.platform,room:t.p.room,
-    ap0:{framesIn:ap.framesIn||0,decoded:ap.framesDecoded||0,scheduled:ap.scheduled||0,dropped:ap.dropped||0,pcm:ap.pcmFrames||0,failed:ap.framesFailed||0},
+    ap0:{framesIn:ap.framesIn||0,decoded:ap.framesDecoded||0,scheduled:ap.scheduled||0,dropped:ap.dropped||0,pcm:ap.pcmFrames||0,failed:ap.framesFailed||0,schedSec:ap.schedSec||0},
     baseCt:null,baseWall:null,lastCt:null,advance:0,
     waiting0:st.waitingCount,waitingSec:0,pauses0:t.pauseCount||0,errPauses0:t.errorPauseCount||0,swPauses0:t.soundSwitchPauseCount||0,pauseLog0:(t.pauseLog||[]).length,
     dropped0:st.droppedLatest,total0:st.totalLatest,
@@ -2144,7 +2251,7 @@ function stressSample(){
       if(S.volPhase&&t.waRms>0.0005&&t.waPostRms!=null){
         // Energy ratio sqrt(sum(post^2)/sum(pre^2)): robust vs sparse
         // bursts; must track THIS tile's set volume (100/50/20 differ).
-        const bag=S.volPhase==='levels'?'vol':'volMute';
+        const bag=S.volPhase==='levels'?'vol':S.volPhase; // mute0/mute1/mute2/restore
         m[bag+'PreE']=(m[bag+'PreE']||0)+t.waRms*t.waRms;
         m[bag+'PostE']=(m[bag+'PostE']||0)+t.waPostRms*t.waPostRms;
         m[bag+'GainSum']=(m[bag+'GainSum']||0)+(t.waGain?t.waGain.gain.value:0);
@@ -2178,14 +2285,21 @@ function stressFinalizeMetrics(cur,endAt){
       pauses:t?(t.pauseCount||0)-m.pauses0:0,errorPauses:t?(t.errorPauseCount||0)-m.errPauses0:0,soundSwitchPauses:t?(t.soundSwitchPauseCount||0)-(m.swPauses0||0):0,sourceFault:!!(t&&t.sourceFault),reconnects,
       bufAvg:m.bufN?m.bufSum/m.bufN:null,bufMin:m.bufMin,
       rmsAvg:m.rmsN?(m.rmsSum||0)/m.rmsN:null,rmsSamples:m.rmsN||0,soundSec:m.soundSec||0,
-      audio:t?audioOutputState({wantSound:t.wantSound,muted:t.video.muted,paused:t.video.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:t.video.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples,volume:t.video.volume,progressing:!t.video.paused&&Date.now()-t.lastProgressAt<3000}):'已移除',
+      // Stage-window verdict (v06:15): final-instant RMS=0 must not
+      // contradict 137 audible seconds. Label every window explicitly.
+      audio:(()=>{const avg=m.rmsN?(m.rmsSum||0)/m.rmsN:null;
+        if(avg!=null&&avg>0.0005)return'有声（阶段均值RMS '+avg.toFixed(4)+'，1秒采样窗×'+m.rmsN+'，有声'+(m.soundSec||0)+'秒；最终瞬时RMS '+(t&&t.waRms!=null?t.waRms.toFixed(4):'-')+'仅为此刻2048采样窗，不作判定）';
+        if(m.rmsN>=3)return'无声（阶段均值RMS '+(avg!=null?avg.toFixed(4):'-')+'，'+m.rmsN+'秒窗，有声'+(m.soundSec||0)+'秒）';
+        return t?audioOutputState({wantSound:t.wantSound,muted:t.video.muted,paused:t.video.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:t.video.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples,volume:t.video.volume,progressing:!t.video.paused&&Date.now()-t.lastProgressAt<3000}):'已移除'})(),
       pauseEvents:t?(t.pauseLog||[]).slice(m.pauseLog0||0):[],
       apDelta:t&&m.ap0?{framesIn:(t.ap.framesIn||0)-m.ap0.framesIn,
         decoded:(t.ap.framesDecoded||0)-m.ap0.decoded,
         scheduled:(t.ap.scheduled||0)-m.ap0.scheduled,
         dropped:(t.ap.dropped||0)-m.ap0.dropped,
         failed:(t.ap.framesFailed||0)-m.ap0.failed,
-        pcmSec:Math.round(((t.ap.pcmFrames||0)-m.ap0.pcm)/441)/100}:null,
+        pcmSec:Math.round(((t.ap.pcmFrames||0)-m.ap0.pcm)/((t.apConfig?t.apConfig.sampleRate:44100)/100))/100,
+        schedSec:Math.round(((t.ap.schedSec||0)-(m.ap0.schedSec||0))*10)/10,
+        queueDepth:t.ap.sources?t.ap.sources.size:0}:null,
       mainAudio:!!t&&mainAudioKey===m.key};
   });
 }
@@ -2216,7 +2330,7 @@ function stressReportText(){
   const S=stressState;
   const head='KPL直播墙压力测试报告 '+APP_VERSION+' '+new Date().toLocaleString()+' 设备='+deviceClass;
   if(!S||!S.results.length)return head+'\n（本会话未跑压力测试）\n'+stressMaxText();
-  const nm={mixed:'混合（虎牙+斗鱼）',huya:'虎牙',douyu:'斗鱼',iso:'故障隔离',oneclick:'测试·单路60+双路60+三路180（含独立音量/单路静音自检）'};
+  const nm={mixed:'混合（虎牙+斗鱼）',huya:'虎牙',douyu:'斗鱼',iso:'故障隔离',oneclick:'测试·单路60x3+双路60+三路180（含独立音量/逐路静音自检）'};
   const lines=[head,(S.mode==='oneclick'?'模式: '+nm[S.mode]+' 声音: 多路混音（每路独立音量）':'模式: '+nm[S.mode]+' 每阶段: '+S.durSec+'秒 声音: 稳定单路主声音'),
     '判定标准（每路）: 进展≥95% 掉帧率<2% 系统暂停0 重连/换线≤1 waiting<5%',
     '本次实测最大稳定路数: '+(S.maxStable?S.maxStable+'路':'未测得（2路未通过或未完成）')+(S.note?'（'+S.note+'）':'')];
@@ -2224,7 +2338,7 @@ function stressReportText(){
     lines.push('\n— 阶段 '+(r.label?r.label+'（'+r.count+'路）':r.count+'路')+' / '+r.durSec+'秒：'+(r.verdict==='pass'?'通过':r.verdict==='clearFail'?'明显失败（已回退）':r.verdict==='sourceFault'?'直播源故障（不计设备容量）':r.verdict==='stopped'?'手动停止':'未达标（停止进阶）'));
     for(const m of r.metrics)
       lines.push('  '+m.name+' ('+(PLAT[m.platform]||m.platform)+' '+m.room+') 进展'+Math.round(m.progress*100)+'% ('+m.advanceSec+'秒) 掉帧'+(m.droppedRate!=null?(m.droppedRate*100).toFixed(1)+'% ('+m.dropped+'/'+m.total+')':'n/a')+' waiting '+m.waitingCount+'次/'+m.waitingSec+'秒 系统暂停'+m.pauses+' 声音切换暂停'+(m.soundSwitchPauses||0)+' 错误暂停'+(m.errorPauses||0)+(m.sourceFault?' 直播源故障':'')+' 重连/换线'+m.reconnects+' 缓冲avg/min '+(m.bufAvg!=null?m.bufAvg.toFixed(1)+'/'+m.bufMin.toFixed(1)+'秒':'n/a')+' RMS均值'+(m.rmsAvg!=null?m.rmsAvg.toFixed(4):'无采样')+' 有声'+(m.soundSec||0)+'秒 音频:'+m.audio+(m.mainAudio?'（主声音）':''));
-    for(const m of r.metrics)if(m.apDelta)lines.push('  '+m.name+' 音频管线增量: AAC输入'+m.apDelta.framesIn+' 解码成功'+m.apDelta.decoded+' 解码失败'+m.apDelta.failed+' 已排程'+m.apDelta.scheduled+' 丢弃'+m.apDelta.dropped+' PCM约'+m.apDelta.pcmSec+'秒');
+    for(const m of r.metrics)if(m.apDelta)lines.push('  '+m.name+' 音频管线增量: AAC输入'+m.apDelta.framesIn+' 解码成功'+m.apDelta.decoded+' 解码失败'+m.apDelta.failed+' PCM约'+m.apDelta.pcmSec+'秒 已排程'+m.apDelta.scheduled+'次/'+(m.apDelta.schedSec??'-')+'秒 队列深度'+(m.apDelta.queueDepth??'-')+' 丢弃'+m.apDelta.dropped+'（已解码/已排程/到达输出节点前可测；设备扬声器实际发声网页无法验证，需人耳确认）');
     if(r.volCheck)lines.push('  音量独立性自检: '+r.volCheck);
     for(const m of r.metrics)if(m.pauseEvents&&m.pauseEvents.length)
       lines.push('  '+m.name+' 暂停事件('+m.pauseEvents.length+'次):\n    '+m.pauseEvents.join('\n    '));
@@ -2383,10 +2497,10 @@ async function oneClickTest(){
   ensureAudioCtx(); // THIS click is the user gesture that unlocks ctx
   waSelfTestTone(); // 0.3s labeled tone proves master->destination chain
   $('#stressPanel').classList.add('open');
-  stressState={active:true,runId:Date.now(),mode:'oneclick',durSec:300,results:[],cur:null,
-    addedKeys:[],events:[],maxStable:0,note:'测试·单路60+双路60+三路180',startedAt:Date.now(),
+  stressState={active:true,runId:Date.now(),mode:'oneclick',durSec:420,results:[],cur:null,
+    addedKeys:[],events:[],maxStable:0,note:'测试·单路60x3+双路60+三路180',startedAt:Date.now(),
     prevWall:localStorage.getItem('kpl-wall'),prevAudioMode:audioMode,ocLabels:{},
-    oc:{stageIdx:0,stageName:'准备中（查直播状态）',totalSec:300}};
+    oc:{stageIdx:0,stageName:'准备中（查直播状态）',totalSec:420}};
   const S=stressState,runId=S.runId;
   const alive=()=>stressState===S&&S.active&&S.runId===runId;
   window.__stressActive=true;window.__stressNoSwitch=false;
@@ -2397,7 +2511,7 @@ async function oneClickTest(){
   $('#stressReport').style.display='none';
   S.sampleTimer=setInterval(stressSample,1000);
   stressRenderStatus();
-  toast('测试开始：单路→双路→三路，约5分钟，不用再点任何按钮');
+  toast('测试开始：单路x3→双路→三路，约7分钟，不用再点任何按钮');
   // Scrub player names from any diagnostic text captured for the test
   // report (Edward: no player names in test; 路1/路2/路3 + room only).
   const scrub=(txt,picks)=>{let out=String(txt);
@@ -2464,21 +2578,27 @@ async function oneClickTest(){
       while(alive()&&Date.now()<cur.endsAt){await stressSleep(1000);
         if(Date.now()>cur.endsAt+45000){S.note+='；'+label+'计时异常超时，强制结算';break}
         if(volPhase){
+          // 0-90s normal 60% x3; 90-120 levels 100/50/20 (measure
+          // pre/post RMS + actual Gain in valid-signal seconds only);
+          // 120/135/150 mute 路1/路2/路3 in turn (muted post-RMS~0,
+          // others keep their ratio); 165-180 restore, verify volumes
+          // return to 100/50/20 unchanged.
           const el=(Date.now()-cur.startedAt)/1000;
-          if(el>=120&&!volDone.includes('levels')){
+          const muteOne=i=>{list.forEach((t,j)=>setSound(t,j!==i));
+            cur.muteKey=list[i]?list[i].p.key:null;S.volPhase='mute'+i;
+            S.oc.stageName=label+'（单路静音自检：路'+(i+1)+'静音）'};
+          if(el>=90&&!volDone.includes('levels')){
             volDone+='levels';S.volPhase='levels';
             [1,0.5,0.2].forEach((v,i)=>{if(list[i])setTileVolume(list[i],v)});
             S.oc.stageName=label+'（独立音量自检 100%/50%/20%）';
           }
-          if(el>=150&&!volDone.includes('mute')){
-            volDone+='mute';S.volPhase='mute';
-            if(list[1]){cur.muteKey=list[1].p.key;setSound(list[1],false)}
-            S.oc.stageName=label+'（单路静音自检：路2静音）';
-          }
-          if(el>=170&&!volDone.includes('restore')){
-            volDone+='restore';S.volPhase=null;cur.muteKey=null;
+          if(el>=120&&!volDone.includes('mute0')){volDone+='mute0';muteOne(0)}
+          if(el>=135&&!volDone.includes('mute1')){volDone+='mute1';muteOne(1)}
+          if(el>=150&&!volDone.includes('mute2')){volDone+='mute2';muteOne(2)}
+          if(el>=165&&!volDone.includes('restore')){
+            volDone+='restore';S.volPhase='restore';cur.muteKey=null;
             list.forEach(t=>setSound(t,true)); // all sound back ON
-            S.oc.stageName=label+'（三路恢复出声）';
+            S.oc.stageName=label+'（三路恢复出声，核对音量回原设定）';
           }
         }
         stressRenderStatus()}
@@ -2489,23 +2609,34 @@ async function oneClickTest(){
       let volCheck=null;
       if(volPhase){
         const ratio=(m,bag)=>m[bag+'PreE']>0?Math.sqrt(m[bag+'PostE']/m[bag+'PreE']):null;
-        const sets=[1,0.5,0.2];let volPass=true;const parts=[];
+        const gainAvg=(m,bag)=>m[bag+'N']?m[bag+'GainSum']/m[bag+'N']:null;
+        const sets=[1,0.5,0.2];let volPass=true,volMeasured=0;const parts=[];
         cur.metrics.forEach((m,i)=>{
-          const lr=ratio(m,'vol'),mr=ratio(m,'volMute');
-          const gainAvg=m.volN?m.volGainSum/m.volN:null;
-          const ok=lr!=null&&Math.abs(lr-sets[i])<=0.18;
-          if(lr==null)volPass=false;else if(!ok)volPass=false;
-          parts.push(m.name+' 设定'+Math.round(sets[i]*100)+'% 增益后/前RMS比='
-            +(lr!=null?lr.toFixed(2):'无音频信号未测')
-            +' 实际Gain均值='+(gainAvg!=null?gainAvg.toFixed(2):'-')
-            +(i===1?' 静音后比='+(mr!=null?mr.toFixed(2):'无信号')
-                   :' 他路静音时比='+(mr!=null?mr.toFixed(2):'无信号')));
-          if(i===1&&mr!=null&&mr>0.08)volPass=false;
-          if(i!==1&&mr!=null&&Math.abs(mr-sets[i])>0.22)volPass=false;
+          const lr=ratio(m,'vol'),lg=gainAvg(m,'vol');
+          if(lr==null){volPass=false;parts.push(m.name+' 设定'+Math.round(sets[i]*100)+'% 无有效音频信号未测')}
+          else{volMeasured++;
+            const okR=Math.abs(lr-sets[i])<=0.18,okG=lg!=null&&Math.abs(lg-sets[i])<=0.05;
+            if(!okR||!okG)volPass=false;
+            parts.push(m.name+' 设定'+Math.round(sets[i]*100)+'% 增益后/前RMS比='+lr.toFixed(2)
+              +' 实际Gain均值='+(lg!=null?lg.toFixed(2):'-')+(okR&&okG?' ✓':' ✗'))}
+          for(let k=0;k<3;k++){
+            const mr=ratio(m,'mute'+k),mg=gainAvg(m,'mute'+k);
+            if(k===i){ // this tile muted: post RMS ~0, gain 0
+              if(mr!=null&&mr>0.08)volPass=false;
+              if(mg!=null&&mg>0.05)volPass=false;
+              parts.push(m.name+' 静音时比='+(mr!=null?mr.toFixed(2):'无信号')+' Gain='+(mg!=null?mg.toFixed(2):'-'));
+            }else{ // other muted: this tile unchanged
+              if(mr!=null&&Math.abs(mr-sets[i])>0.22)volPass=false;
+            }
+          }
+          const rr=ratio(m,'restore'),rg=gainAvg(m,'restore');
+          if(rr!=null&&Math.abs(rr-sets[i])>0.22)volPass=false;
+          if(rg!=null&&Math.abs(rg-sets[i])>0.05)volPass=false;
+          parts.push(m.name+' 恢复后比='+(rr!=null?rr.toFixed(2):'无信号')+' Gain='+(rg!=null?rg.toFixed(2):'-')+'(应回'+sets[i].toFixed(2)+')');
         });
-        volCheck=parts.join('；')+' → 独立音量'+(volPass?'通过（比值随设定100/50/20变化且互不影响）':'未通过/未测（见各路比值）');
-        // Restore volumes, KEEP all three sounds ON (never restore a
-        // pre-unmute wantSound snapshot -- that was the global mute).
+        volCheck=parts.join('；')+' → 独立音量'+(volPass&&volMeasured===3
+          ?'通过（100/50/20实际Gain准确、逐路静音不影响他路、恢复回原设定）'
+          :'未通过/未测（见各路数据，无信号不判定）');
         list.forEach(t=>{setTileVolume(t,0.6);setSound(t,true)});
       }
       const diag=list.filter(t=>tiles.has(t.p.key))
@@ -2516,15 +2647,19 @@ async function oneClickTest(){
       S.cur=null;stressRenderStatus();
       return v.pass;
     };
-    const p1=await runStage('第一阶段·单路',60,[picks[0]],false);
-    if(p1==null||!alive())return;
+    const singles=[];
+    for(let i=0;i<3;i++){
+      const r=await runStage('第一阶段·单路 路'+(i+1),60,[picks[i]],false);
+      if(r==null||!alive())return;singles.push(r);
+    }
     const p2=await runStage('第二阶段·双路',60,[picks[1],picks[2]],false);
     if(p2==null||!alive())return;
     const p3=await runStage('第三阶段·三路同时音画',180,picks,true);
     if(p3==null||!alive())return;
-    if(p1&&p2&&p3){S.maxStable=3;stressRecordMax('mixed',3,180)}
-    S.note+='；阶段判定: 单路'+(p1?'通过':'未通过')+' 双路'+(p2?'通过':'未通过')
-      +' 三路'+(p3?'通过':'未通过')+'（单路成功不代替三路）';
+    if(singles.every(Boolean)&&p2&&p3){S.maxStable=3;stressRecordMax('mixed',3,180)}
+    S.note+='；阶段判定: 单路'+singles.map((r,i)=>'路'+(i+1)+(r?'通过':'未通过')).join('/')
+      +' 双路'+(p2?'通过':'未通过')+' 三路'+(p3?'通过':'未通过')
+      +'（单路成功不代替三路，最大稳定路数只按三路实测）';
     stressRenderStatus();
   }catch(e){
     const msg='测试异常中断于 '+(S.oc?S.oc.stageName:'准备阶段')+'：'+(e&&e.message||e);
