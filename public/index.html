@@ -217,7 +217,7 @@ $('#quality').onchange=e=>{globalQuality=parseInt(e.target.value,10);localStorag
   toast('清晰度已切换为'+QLABEL[globalQuality]+(globalQuality===0?'（最低，最流畅）':''))};
 $('#btnFs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 let toastTimer;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3200)}
-function saveWall(){if(window.__stressActive)return;localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:!t.wantSound,volume:(t.waSrc?(t.waVol??.6):t.video.volume),quality:t.quality}))))}
+function saveWall(){if(window.__stressActive)return;localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:!t.wantSound,volume:(t.waVol??.6),quality:t.quality}))))}
 
 // ---------- custom add: link/room parser (unit-tested, keep markers) ----------
 //__PARSER_START__
@@ -830,7 +830,7 @@ function apSetEnabled(t,on){
   const ap=apState(t);
   if(on){
     if(!apEnsureNodes(t))return false;
-    if(!(t.waVol>0))t.waVol=.6;
+    if(!Number.isFinite(t.waVol))t.waVol=.6;
     t.waGain.gain.value=t.waVol;
     ap.enabled=true;t.waActive=true;t.waFailed=false;
     apEnsureDecoder(t);
@@ -987,13 +987,21 @@ function setSound(t,on){
   applySound(t);saveWallSoon();
 }
 function setTileVolume(t,val){
-  val=Math.max(0,Math.min(1,val));t.waVol=val;
+  // Per-tile volume is persistent state and controls ONLY this tile's gain.
+  // Create this tile's gain path from the slider gesture if AudioContext
+  // is not initialized yet; do not enable sound as a side effect.
+  val=Math.max(0,Math.min(1,Number(val)||0));t.waVol=val;
   if(audioMode==='mix'){
-    t.video.muted=true; // isolation: loudness is gain-only
+    t.video.muted=true; // picture-only element; independent decoded-audio gain
+    if(!t.waGain)apEnsureNodes(t);
+    if(t.waGain)t.waGain.gain.value=(t.ap&&t.ap.enabled&&t.wantSound)?val:0;
+  }else if(t.waSrc){
     if(t.waGain)t.waGain.gain.value=t.wantSound?val:0;
-  }else if(t.waSrc){if(t.waGain)t.waGain.gain.value=t.wantSound?val:0}
-  else t.video.volume=val;
-  const sl=t.el.querySelector('.vol');if(sl&&+sl.value!==Math.round(val*100))sl.value=Math.round(val*100);
+  }else{
+    t.video.volume=val;
+  }
+  const sl=t.el.querySelector('.vol');
+  if(sl&&+sl.value!==Math.round(val*100))sl.value=Math.round(val*100);
   saveWallSoon();
 }
 function setAudioMode(mode,announce){
@@ -1063,7 +1071,7 @@ function addTile(p,opts={}){
   el.innerHTML=`<video playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback preload="auto"></video><div class="msg">解析中…</div>
   <div class="bar"><span class="nm">${esc(p.name)}</span><span class="badge">${PLAT[p.platform]||''}</span>
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
-  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="rm">✕</button></div>`;
+  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="本直播间独立音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,elGen:++elGenSeq,pauseLog:[],video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null,stats:{bornAt:Date.now(),samples:0,playingSamples:0,waitingCount:0,lastSampleCt:null,droppedBase:null,droppedLatest:null,totalLatest:null,audioSilentSamples:0,audioBytesPrev:null,audioBytesDelta:null,videoBytesDelta:null}};
   if(p.platform==='huya')t.video.crossOrigin='anonymous'; // before any src: tap must not be tainted (Huya ACAO:* verified)
