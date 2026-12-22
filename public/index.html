@@ -9,20 +9,20 @@
 <link rel="dns-prefetch" href="//www.douyu.com">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e13;color:#e8edf5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-header{position:sticky;top:0;z-index:20;background:#11161f;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #222b3a}
-header b{font-size:18px;margin-right:4px}.live-count{color:#ff5a5a;font-size:13px}
+header{position:sticky;top:0;z-index:20;background:#11161f;padding:10px 12px;min-height:57px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #222b3a}
+header b{font-size:18px;margin-right:4px}.live-count{color:#ff5a5a;font-size:13px;min-width:64px}
 button,select,input{background:#1c2534;color:#e8edf5;border:1px solid #2c3a50;border-radius:8px;padding:7px 11px;font-size:14px}
 button:active{background:#2a3850}
 #btnAdd{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
-#wall{display:grid;gap:8px;padding:8px;grid-template-columns:1fr}
-@media(min-width:640px){#wall[data-layout="auto"]{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+#wall{display:grid;gap:8px;padding:8px;grid-template-columns:1fr;--tile-min:320px}
+@media(min-width:640px){#wall[data-layout="auto"]{grid-template-columns:repeat(auto-fit,minmax(var(--tile-min),1fr))}
 #wall[data-layout="cols1"]{grid-template-columns:1fr}#wall[data-layout="cols2"]{grid-template-columns:1fr 1fr}
 #wall[data-layout="cols3"]{grid-template-columns:repeat(3,1fr)}#wall[data-layout="cols4"]{grid-template-columns:repeat(4,1fr)}
 #wall[data-layout="main"]{grid-template-columns:1fr 1fr}#wall[data-layout="main"] .tile:first-child{grid-column:1/-1}}
 .tile{background:#000;border-radius:10px;overflow:hidden;position:relative}
 .tile video{width:100%;aspect-ratio:16/9;display:block;background:#000}
-.tile .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#141b27;font-size:13px}
-.tile .bar{flex-wrap:wrap}.tile .bar input.vol{width:72px;height:28px;padding:0;accent-color:#ff5a5a;touch-action:none}.tile .bar .mainbadge{background:#d92d20;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}.tile .bar .nm{font-weight:600}.tile .bar .tm{color:#93a4bb;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .bar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#141b27;font-size:13px;min-height:44px;flex-wrap:nowrap;overflow:hidden}
+.tile .bar button{flex:none;padding:5px 8px}.tile .bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}.tile .bar input.vol{width:72px;height:28px;padding:0;accent-color:#ff5a5a;touch-action:none}.tile .bar .mainbadge{background:#d92d20;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px}.tile .bar .nm{font-weight:600}.tile .bar .tm{color:#93a4bb;font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile .msg{position:absolute;left:0;right:0;top:0;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#c8d4e6;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000;padding:12px;text-align:center}
 #dir{padding:8px 12px 40px}h2{font-size:16px;margin:14px 0 8px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
@@ -44,6 +44,7 @@ button:active{background:#2a3850}
 #addPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
 #addErr{color:#ff9db0;font-size:13px;min-height:18px}
 #btnAddGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
+#stressPanel .row{display:none}
 #stressPanel{display:none;margin:8px;padding:14px;background:#141b27;border:1px solid #2c3a50;border-radius:12px}
 #stressPanel.open{display:block}#stressPanel h3{margin:0 0 10px;font-size:16px}
 #stressPanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
@@ -51,27 +52,26 @@ button:active{background:#2a3850}
 #stressStatus{font-size:14px;line-height:1.7;white-space:pre-wrap}
 #stressReport{white-space:pre-wrap;word-break:break-word;background:#0b0e13;border:1px solid #222b3a;border-radius:8px;padding:10px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto;display:none}
 #btnStressGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
-#btnOneClick{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700;font-size:15px;padding:8px 14px;border-radius:10px}
+#btnOneClick{background:transparent;border-color:transparent;color:#5b6b82;font-size:12px;padding:4px 6px;margin-left:auto}
 #btnOneClick:disabled{opacity:.5}
 #ocBarWrap{display:none;height:10px;background:#0b0e13;border:1px solid #2c3a50;border-radius:6px;overflow:hidden;margin:8px 0}
 #ocBar{height:100%;width:0;background:#2ea043;transition:width 1s linear}
 /* While anything plays, drop compositing-expensive effects on iPhone:
    rounded-corner clipping of a video layer forces offscreen rendering,
    a sticky header repaints over scrolling video, text-shadow is pricey. */
-body.playing .tile{border-radius:0}
-body.playing header{position:static}
 body.playing .tile .msg{text-shadow:none}
 body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 04:45</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 05:15</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnAllMute">全部静音</button><label style="font-size:14px">声音 <select id="audioMode"><option value="mix">多路混音（默认）</option><option value="stable">稳定单路（备用）</option></select></label><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
 <select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
 <option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
-<button id="btnOneClick" title="点一次自动跑三路同时音画测试约3分钟：3个直播间画面+声音同时播放">一键测试·三路同播（约3分钟）</button><button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnStress" title="渐进式压力测试 2→3→4→6路">压力测试</button><button id="btnFs">全屏</button></header>
+<label style="font-size:14px">大小 <input id="tileSize" type="range" min="240" max="640" step="20" value="320" style="width:90px;vertical-align:middle" title="自动布局下每个直播间的大小"></label>
+<button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnFs">全屏</button><button id="btnOneClick" title="三路同播测试（约3分钟）">测试</button></header>
 <div id="addPanel">
 <h3>添加直播间（想加哪个加哪个）</h3>
 <div class="row"><input id="addInput" placeholder="粘贴直播链接，或输入房间号/账号" autocomplete="off"></div>
@@ -105,7 +105,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-23 04:45';
+const APP_VERSION='v12-23 05:15';
 {const ve=document.getElementById('ver');if(ve)ve.textContent=APP_VERSION}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMMS=!!window.ManagedMediaSource;
@@ -160,6 +160,15 @@ function mixRouteDecision(platform,streamType){
 // once per 60s per tile. Genuine network stall uses the 20s reconnect.
 function mixWatchdogDecision(o){
   if(!o.paused)return'none';
+  // Muted picture-only element (mix mode): play() cannot trigger audio
+  // arbitration, so resume promptly and repeatedly (bounded by caller).
+  // DYG 8987164 sat paused at ct0.5 for a whole 180s test under the old
+  // 5s/60s gentle rule + muted-external pauses never counted as system.
+  if(o.muted){
+    if(o.pausedForMs<2000)return'wait';
+    if(o.sinceLastGentleMs<8000)return'wait';
+    return'gentle-once';
+  }
   if(o.pausedForMs<5000)return'wait';
   if(o.sinceLastGentleMs<60000)return'wait';
   return'gentle-once';
@@ -267,6 +276,10 @@ function allPlayers(){return[...custom,...players]}
 const saved=JSON.parse(localStorage.getItem('kpl-wall')||'[]');
 $('#layout').value=localStorage.getItem('kpl-layout')||'auto';wall.dataset.layout=$('#layout').value;
 $('#layout').onchange=e=>{wall.dataset.layout=e.target.value;localStorage.setItem('kpl-layout',e.target.value)};
+{const ts=$('#tileSize');const saved=+localStorage.getItem('kpl-tile-min')||320;
+ ts.value=saved;wall.style.setProperty('--tile-min',saved+'px');
+ ts.oninput=e=>{wall.style.setProperty('--tile-min',e.target.value+'px');
+   localStorage.setItem('kpl-tile-min',e.target.value)}}
 $('#quality').value=String(globalQuality);
 $('#quality').onchange=e=>{globalQuality=parseInt(e.target.value,10);localStorage.setItem('kpl-quality',String(globalQuality));
   tiles.forEach(t=>{t.quality=globalQuality;syncQualityBtn(t);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)});
@@ -583,6 +596,7 @@ function mixRoutable(t){
 // the FLV variant so the same pipeline applies; native HLS stays for
 // stable/single mode. No main-audio priority exists in mix mode.
 //__AUDPIPE_START__
+const AP_SR=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
 function apU32(u,o){return ((u[o]<<24)|(u[o+1]<<16)|(u[o+2]<<8)|u[o+3])>>>0}
 function apU16(u,o){return (u[o]<<8)|u[o+1]}
 function apType(u,o){return String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3])}
@@ -637,12 +651,28 @@ function apParseInit(u){
     if(mdhd){const ver=u[mdhd.start+mdhd.hdr];timescale=apU32(u,mdhd.start+mdhd.hdr+(ver===1?20:12))||timescale}
     let channels=2,sampleRate=timescale,config=null;
     if(mp4a){
+      // AudioSampleEntry v0 layout (content-relative): reserved+dref 8,
+      // version/revision/vendor 8, channelcount @16, samplesize @18,
+      // compression/packet 4, samplerate 16.16 @24, child boxes @28.
+      // v04:45 read @24/@32/@36 -> channels=44100, sampleRate=25971,
+      // config=null on real Douyu fMP4 -> every ADTS header was garbage
+      // -> decodeAudioData failed on all frames (verified locally).
       const c=mp4a.start+mp4a.hdr;
-      channels=apU16(u,c+24)||2;sampleRate=apU32(u,c+32)>>>16||sampleRate;
-      const esds=apFind(u,c+36,mp4a.start+mp4a.size,'esds');
+      channels=apU16(u,c+16)||2;sampleRate=apU32(u,c+24)>>>16||sampleRate;
+      const esds=apFind(u,c+28,mp4a.start+mp4a.size,'esds');
       if(esds)config=apEsdsConfig(u,esds);
     }
-    const objType=config&&config.length?(config[0]>>3):2;
+    // AudioSpecificConfig is authoritative: objType(5) srIdx(4) chan(4).
+    let objType=2;
+    if(config&&config.length>=2){
+      objType=config[0]>>3;
+      const srIdx=((config[0]&7)<<1)|(config[1]>>7);
+      const ascCh=(config[1]>>3)&15;
+      if(AP_SR[srIdx])sampleRate=AP_SR[srIdx];
+      if(ascCh>=1&&ascCh<=7)channels=ascCh===7?8:ascCh;
+    }
+    if(!(channels>=1&&channels<=8))channels=2;
+    if(!AP_SR.includes(sampleRate))sampleRate=timescale;
     return{trackId,timescale,sampleRate,channels,config,codec:'mp4a.40.'+(objType||2),trexDur};
   }
   return null;
@@ -692,7 +722,6 @@ function apParseMoof(u,init){
   }
   return out;
 }
-const AP_SR=[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000,7350];
 function apAdtsHeader(frameLen,sampleRate,channels,profile){
   const srIdx=Math.max(0,AP_SR.indexOf(sampleRate));const len=frameLen+7;
   const h=new Uint8Array(7);
@@ -707,6 +736,60 @@ function apWrapAdts(frames,sampleRate,channels,profile){
   const out=new Uint8Array(total);let o=0;
   for(const f of frames){out.set(apAdtsHeader(f.length,sampleRate,channels,profile),o);o+=7;out.set(f,o);o+=f.length}
   return out;
+}
+// Wrap raw AAC frames in a minimal MP4 (m4a) container. Safari/iOS
+// decodeAudioData reliably accepts AAC-in-MP4; raw ADTS support is
+// inconsistent. Boxes: ftyp + moov(mp4a+esds with real ASC) + mdat.
+function apBox(type,payload){
+  const out=new Uint8Array(8+payload.length);
+  new DataView(out.buffer).setUint32(0,out.length);
+  out.set([type.charCodeAt(0),type.charCodeAt(1),type.charCodeAt(2),type.charCodeAt(3)],4);
+  out.set(payload,8);return out;
+}
+function apCat(parts){let n=0;for(const x of parts)n+=x.length;
+  const out=new Uint8Array(n);let o=0;for(const x of parts){out.set(x,o);o+=x.length}return out}
+function apWrapMp4(frames,cfg){
+  const sr=cfg.sampleRate,ch=cfg.channels,n=frames.length;
+  const asc=(cfg.config&&cfg.config.length>=2)?cfg.config
+    :new Uint8Array([((2<<3)|((AP_SR.indexOf(sr)>>1)&7)),(((AP_SR.indexOf(sr)&1)<<7)|(ch<<3))]);
+  const u32=v=>{const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,v>>>0);return b};
+  const u16=v=>{const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,v);return b};
+  const zeros=k=>new Uint8Array(k);
+  // esds: fullbox + ES_Descriptor(0x03) > DecoderConfig(0x04) > DecSpecificInfo(0x05=ASC) + SLConfig(0x06)
+  const desc=(tag,body)=>apCat([new Uint8Array([tag,body.length]),body]);
+  const esds=apBox('esds',apCat([zeros(4),desc(0x03,apCat([u16(1),new Uint8Array([0]),
+    desc(0x04,apCat([new Uint8Array([0x40,0x15]),zeros(3),u32(128000),u32(128000),desc(0x05,asc)])),
+    desc(0x06,new Uint8Array([2]))]))]));
+  const mp4a=apBox('mp4a',apCat([zeros(6),u16(1),zeros(8),u16(ch),u16(16),zeros(4),u32(sr<<16),esds]));
+  const stsd=apBox('stsd',apCat([zeros(4),u32(1),mp4a]));
+  const stts=apBox('stts',apCat([zeros(4),u32(1),u32(n),u32(1024)]));
+  const stsc=apBox('stsc',apCat([zeros(4),u32(1),u32(1),u32(n),u32(1)]));
+  const stsz=apBox('stsz',apCat([zeros(4),u32(0),u32(n),...frames.map(f=>u32(f.length))]));
+  const stco=apBox('stco',apCat([zeros(4),u32(1),u32(0)])); // offset patched below
+  const stbl=apBox('stbl',apCat([stsd,stts,stsc,stsz,stco]));
+  const dinf=apBox('dinf',apBox('dref',apCat([zeros(4),u32(1),apBox('url ',apCat([zeros(3),new Uint8Array([1])]))])));
+  const minf=apBox('minf',apCat([apBox('smhd',apCat([zeros(4),u16(0),u16(0)])),dinf,stbl]));
+  const hdlr=apBox('hdlr',apCat([zeros(4),zeros(4),
+    new Uint8Array([0x73,0x6f,0x75,0x6e]),zeros(12),
+    new Uint8Array([0x53,0x6f,0x75,0x6e,0x64,0x48,0x61,0x6e,0x64,0x6c,0x65,0x72,0])]));
+  const mdhd=apBox('mdhd',apCat([zeros(4),u32(0),u32(0),u32(sr),u32(n*1024),u16(0x55c4),u16(0)]));
+  const mdia=apBox('mdia',apCat([mdhd,hdlr,minf]));
+  const tkhd=apBox('tkhd',apCat([new Uint8Array([0,0,0,3]),u32(0),u32(0),u32(1),zeros(4),
+    u32(Math.round(n*1024*1000/sr)),zeros(8),u16(0),u16(0),u16(0x0100),u16(0),
+    u32(0x00010000),zeros(4),zeros(4),zeros(4),u32(0x00010000),zeros(4),zeros(4),zeros(4),u32(0x40000000),zeros(8)]));
+  const mvhd=apBox('mvhd',apCat([zeros(4),u32(0),u32(0),u32(1000),u32(Math.round(n*1024*1000/sr)),
+    u32(0x00010000),u16(0x0100),u16(0),zeros(8),
+    u32(0x00010000),zeros(4),zeros(4),zeros(4),u32(0x00010000),zeros(4),zeros(4),zeros(4),u32(0x40000000),zeros(24),u32(2)]));
+  const moov=apBox('moov',apCat([mvhd,apBox('trak',apCat([tkhd,mdia]))]));
+  const ftyp=apBox('ftyp',apCat([new Uint8Array([0x4d,0x34,0x41,0x20]),u32(0),
+    new Uint8Array([0x4d,0x34,0x41,0x20,0x6d,0x70,0x34,0x32,0x69,0x73,0x6f,0x6d])]));
+  const mdatHdr=8;
+  const dataOffset=ftyp.length+moov.length+mdatHdr;
+  // patch stco entry (last 4 bytes of stco box inside moov)
+  const stcoPos=(()=>{for(let i=0;i+4<moov.length;i++)
+    if(moov[i]===0x73&&moov[i+1]===0x74&&moov[i+2]===0x63&&moov[i+3]===0x6f)return i;return -1})();
+  if(stcoPos>0)new DataView(moov.buffer,moov.byteOffset).setUint32(stcoPos+4+8,dataOffset);
+  return apCat([ftyp,moov,apBox('mdat',apCat(frames))]);
 }
 // Scheduling: map sample pts onto ctx clock via video currentTime.
 // Drop if already late; never schedule >4s ahead (burst guard);
@@ -769,11 +852,24 @@ function apFlushBatch(t){
   const frames=ap.batch,pts=ap.batchPts;ap.batch=[];ap.batchPts=null;ap.batchDur=0;
   const cfg=t.apConfig;
   const profile=cfg.config&&cfg.config.length?(cfg.config[0]>>3):2;
-  const adts=apWrapAdts(frames,cfg.sampleRate,cfg.channels,profile);
-  const ab=adts.buffer.slice(adts.byteOffset,adts.byteOffset+adts.byteLength);
-  waCtx.decodeAudioData(ab).then(buf=>{
-    ap.framesDecoded+=frames.length;apScheduleBuffer(t,buf,pts);
-  }).catch(e=>{ap.err='decodeAudioData失败:'+(e&&e.message||e);ap.dropped+=frames.length});
+  // Order: MP4-container batch first (iOS-safe), raw ADTS only as last
+  // resort. Whichever first succeeds sticks for this tile (ap.batchFmt).
+  const tryFmt=fmt=>{
+    const bytes=fmt==='mp4'?apWrapMp4(frames,cfg)
+      :apWrapAdts(frames,cfg.sampleRate,cfg.channels,profile);
+    const ab=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+    return waCtx.decodeAudioData(ab).then(buf=>{
+      ap.batchFmt=fmt;ap.decoderType='decodeAudioData('+fmt.toUpperCase()+'批)';
+      ap.framesDecoded+=frames.length;ap.pcmFrames=(ap.pcmFrames||0)+buf.length;
+      apScheduleBuffer(t,buf,pts);
+    });
+  };
+  const first=ap.batchFmt||'mp4',second=first==='mp4'?'adts':'mp4';
+  tryFmt(first).catch(e1=>tryFmt(second).catch(e2=>{
+    ap.framesFailed=(ap.framesFailed||0)+frames.length;ap.dropped+=frames.length;
+    ap.err='decodeAudioData失败 mp4:'+(e1&&e1.message||e1)+' adts:'+(e2&&e2.message||e2)
+      +' cfg='+cfg.sampleRate+'Hz/'+cfg.channels+'ch asc='+(cfg.config?[...cfg.config].map(x=>x.toString(16)).join(' '):'无');
+  }));
 }
 function apEnsureDecoder(t){
   const ap=apState(t),cfg=t.apConfig;if(!cfg)return false;
@@ -787,7 +883,7 @@ function apEnsureDecoder(t){
             const buf=waCtx.createBuffer(ad.numberOfChannels,ad.numberOfFrames,ad.sampleRate);
             for(let ch=0;ch<ad.numberOfChannels;ch++)
               ad.copyTo(buf.getChannelData(ch),{planeIndex:ch,format:'f32-planar'});
-            ap.framesDecoded++;
+            ap.framesDecoded++;ap.pcmFrames=(ap.pcmFrames||0)+ad.numberOfFrames;
             apScheduleBuffer(t,buf,ad.timestamp/1e6);
           }catch(e){ap.err='AudioData转换失败:'+(e&&e.message||e)}
           try{ad.close()}catch(e){}
@@ -798,6 +894,15 @@ function apEnsureDecoder(t){
         numberOfChannels:cfg.channels,
         description:cfg.config||undefined});
       ap.decoder=dec;ap.decoderCfg=cfg;ap.decoderType='WebCodecs AudioDecoder';
+      if(AudioDecoder.isConfigSupported){
+        AudioDecoder.isConfigSupported({codec:cfg.codec,sampleRate:cfg.sampleRate,
+          numberOfChannels:cfg.channels,description:cfg.config||undefined})
+        .then(r=>{if(r&&!r.supported&&ap.decoder===dec){
+          try{dec.close()}catch(e){}ap.decoder=null;
+          ap.decoderType='decodeAudioData(MP4批，WebCodecs不支持此配置)';
+          ap.err='WebCodecs isConfigSupported=false，已回退MP4批解码'}})
+        .catch(()=>{});
+      }
       return true;
     }catch(e){ap.err='AudioDecoder不可用:'+(e&&e.message||e);ap.decoder=null}
   }
@@ -915,11 +1020,19 @@ function apReset(t){ // player teardown/reattach: stop scheduled audio,
 }
 function apDiag(t){
   const ap=t.ap||{},cfg=t.apConfig||null;
+  const f=x=>x==null?'无节点':x.toFixed(4);
   return '独立音频管线: '+(ap.enabled?'开':'关')+' 解码器='+(ap.decoderType||'未启动')
-    +' 配置='+(cfg?(cfg.codec+' '+cfg.sampleRate+'Hz '+cfg.channels+'ch track'+cfg.trackId):'未捕获init段')
-    +' 段='+(ap.segments||0)+' 帧入='+(ap.framesIn||0)+' 已解码='+(ap.framesDecoded||0)
+    +' 配置='+(cfg?(cfg.codec+' 采样率'+cfg.sampleRate+'Hz 声道'+cfg.channels+' track'+cfg.trackId
+      +' ASC='+(cfg.config?[...cfg.config].map(x=>x.toString(16).padStart(2,'0')).join(''):'无')):'未捕获init段')
+    +' 段='+(ap.segments||0)+' AAC输入='+(ap.framesIn||0)+' 解码成功='+(ap.framesDecoded||0)
+    +' 解码失败='+(ap.framesFailed||0)+' PCM帧='+(ap.pcmFrames||0)
     +' 已排程='+(ap.scheduled||0)+' 丢弃='+(ap.dropped||0)
+    +' 最后时间戳='+(ap.lastPts!=null?ap.lastPts.toFixed(2)+'s':'-')
     +' 音画偏移='+(ap.lastOffset!=null?ap.lastOffset.toFixed(2)+'s':'-')
+    +' Gain='+(t.waGain?t.waGain.gain.value.toFixed(3):'无')+'(目标音量'+Math.round((t.waVol??.6)*100)+'%)'
+    +' 单路RMS(增益前)='+f(analyserRms(t.waSrcAnalyser))+' 单路RMS(增益后)='+f(analyserRms(t.waPostAnalyser))
+    +' 主总线RMS='+f(analyserRms(waMasterAnalyser))+' 输出前RMS='+f(analyserRms(waPreDestAnalyser))
+    +' ctx='+(waCtx?waCtx.state+'/'+waCtx.sampleRate+'Hz':'未创建')
     +(ap.err?' 错误='+ap.err:'');
 }
 
@@ -1129,7 +1242,7 @@ function addTile(p,opts={}){
   el.innerHTML=`<video playsinline webkit-playsinline muted disablepictureinpicture disableremoteplayback preload="auto"></video><div class="msg">解析中…</div>
   <div class="bar"><span class="nm">${esc(p.name)}</span><span class="badge">${PLAT[p.platform]||''}</span>
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
-  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="rm">✕</button></div>`;
+  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="mvL" title="往前移">◀</button><button class="mvR" title="往后移">▶</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,elGen:++elGenSeq,pauseLog:[],video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null,stats:{bornAt:Date.now(),samples:0,playingSamples:0,waitingCount:0,lastSampleCt:null,droppedBase:null,droppedLatest:null,totalLatest:null,audioSilentSamples:0,audioBytesPrev:null,audioBytesDelta:null,videoBytesDelta:null}};
   if(p.platform==='huya')t.video.crossOrigin='anonymous'; // before any src: tap must not be tainted (Huya ACAO:* verified)
@@ -1192,6 +1305,7 @@ function addTile(p,opts={}){
     if(cls.kind==='programmatic'){t.progPauseCount=(t.progPauseCount||0)+1;return}
     if(!t.started||t.suspended||t.dead)return;
     if(cls.kind==='recent-sound-switch'){t.soundSwitchPauseCount=(t.soundSwitchPauseCount||0)+1;return}
+    if(cls.kind==='muted-external')t.mutedPauseCount=(t.mutedPauseCount||0)+1;
     if(cls.kind!=='system'){t.errorPauseCount=(t.errorPauseCount||0)+1;return}
     t.pauseCount=(t.pauseCount||0)+1;stallKind(t,'system');
     t.systemPauses=(t.systemPauses||[]).filter(x=>nowP-x<30000);
@@ -1203,9 +1317,11 @@ function addTile(p,opts={}){
     t.quality=(t.quality+1)%4;syncQualityBtn(t);saveWall();
     toast(p.name+' 清晰度：'+QLABEL[t.quality]);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.dg').onclick=()=>copyDiag(t);
+  el.querySelector('.mvL').onclick=()=>moveTile(t,-1);
+  el.querySelector('.mvR').onclick=()=>moveTile(t,1);
   el.querySelector('.re').onclick=()=>{t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.rm').onclick=()=>{clearTimeout(t.offTimer);if(t.io)t.io.disconnect();cleanupAudio(t);destroyPlayer(t);el.remove();tiles.delete(p.key);if(mainAudioKey===p.key)mainAudioKey=null;saveWall()};
-  t.video.addEventListener('playing',()=>{setMsg(t,'');t.started=true;t.pausedSince=0;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now();if(!t.playingSince)t.playingSince=Date.now()});
+  t.video.addEventListener('playing',()=>{setMsg(t,'');t.gentleTries=0;t.started=true;t.pausedSince=0;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now();if(!t.playingSince)t.playingSince=Date.now()});
   t.video.addEventListener('timeupdate',()=>{const ct=t.video.currentTime;
     // currentTime regression = repeat-playback evidence (re-attach/seek-back).
     // Ignore the first 3s after attach (new timeline epoch per line).
@@ -1251,6 +1367,12 @@ function addTile(p,opts={}){
   }),{rootMargin:'150% 0px',threshold:0});
   t.io.observe(el);
 }
+function moveTile(t,dir){ // user-reorderable wall; order persisted via saveWall
+  const arr=[...tiles.values()];const i=arr.indexOf(t),j=i+dir;
+  if(j<0||j>=arr.length)return;
+  [arr[i],arr[j]]=[arr[j],arr[i]];
+  tiles.clear();for(const x of arr){tiles.set(x.p.key,x);wall.appendChild(x.el)}
+  saveWall();toast(t.p.name+' 已移到第 '+(j+1)+' 个')}
 function setMsg(t,txt){if(t.msg.textContent!==txt)t.msg.textContent=txt;t.msg.hidden=!txt}
 // Transient overlays （缓冲中/加载中/重新连接中/解析中） must never sit on top of
 // a picture that is actually playing: 'waiting' can fire on MMS/hls.js while
@@ -1741,13 +1863,20 @@ setInterval(()=>{
       // after 5s paused. Genuine network stall (20s no progress while
       // not paused / fatal error) still reconnects via onFatal below.
       if(audioMode==='mix'){
-        const decision=mixWatchdogDecision({paused:true,
+        const decision=mixWatchdogDecision({paused:true,muted:v.muted,
           pausedForMs:now-(t.pausedSince||now),
           sinceLastGentleMs:now-(t.lastGentleResumeAt||0)});
         if(decision==='gentle-once'){
           t.lastGentleResumeAt=now;t.resumeCount=(t.resumeCount||0)+1;
-          logErr(t,'混音模式单次温和恢复尝试（暂停'+Math.round((now-(t.pausedSince||now))/1000)+'秒后）');
+          t.gentleTries=(t.gentleTries||0)+1;
+          logErr(t,'混音模式恢复尝试#'+t.gentleTries+'（暂停'+Math.round((now-(t.pausedSince||now))/1000)+'秒 muted='+v.muted+'）');
           v.play().catch(()=>{});
+        }else if(v.muted&&(t.gentleTries||0)>=3&&now-(t.pausedSince||now)>30000
+            &&now-t.lastProgressAt>30000){
+          // Bounded escalation: 3 play() attempts over 30s+ with zero
+          // progress = player/line wedged, reconnect this tile only.
+          t.gentleTries=0;logErr(t,'静音路暂停30秒恢复无效，重连本路');
+          w.onFatal('muted-paused-30s');
         }else if(sp.length>=2&&t.msg.textContent==='')
           setMsg(t,'系统暂停了这一路（已记录），点画面可继续');
         continue;
@@ -2180,7 +2309,6 @@ function stressStop(){
   }
   stressFinish();
 }
-$('#btnStress').onclick=()=>{$('#stressPanel').classList.toggle('open');stressRenderStatus()};
 $('#btnStressClose').onclick=()=>$('#stressPanel').classList.remove('open');
 $('#btnStressGo').onclick=stressStart;
 $('#btnStressStop').onclick=stressStop;
