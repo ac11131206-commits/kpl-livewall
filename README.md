@@ -42,3 +42,30 @@ node server.js
 1. 打开 https://vercel.com/new ，用 GitHub 登录（Hobby 免费版，不用填信用卡）
 2. Import 仓库 `kpl-livewall`，Framework 选 Other，其余默认，点 Deploy
 3. 部署完得到 `kpl-livewall.vercel.app` 链接，谁都能打开；以后 GitHub 更新会自动重新部署
+
+## 国内免 VPN 访问（重要）
+
+`*.vercel.app` 在中国大陆被 DNS 污染，不开 VPN 打不开。下面两个方案国内可直接打开：
+
+### 方案一：Netlify（免费，默认域名国内可达，推荐先试）
+1. 打开 https://app.netlify.com ，点 **Sign up**，选 **GitHub** 登录授权（不用绑卡、不用实名）
+2. 点 **Add new site → Import an existing project → GitHub**，选仓库 `kpl-livewall`
+3. 构建设置不用改（仓库里 `netlify.toml` 已配好：发布目录 public、函数自动识别），点 **Deploy**
+4. 部署完得到 `https://xxx.netlify.app` 链接，国内朋友不用 VPN 直接打开
+- 免费额度：每月 300 credits（每次部署 15、流量和函数调用也扣），个人用足够；用完当月暂停、下月恢复，不会扣钱
+- 注意：函数在美国机房，解析斗鱼/虎牙可能比香港节点慢一点
+
+### 方案二：腾讯云 EdgeOne Makers（国内最稳，需绑自己的域名）
+- 默认域名在大陆只能用 3 小时预览链接，**不能长期分享**；绑自定义域名才行
+- 选「全球可用区（不含中国大陆）」绑域名**不用 ICP 备案**，节点含香港，国内打开快
+1. 打开 https://console.cloud.tencent.com/edgeone/pages ，微信扫码登录腾讯云并实名认证（个人实名即可，不用绑卡开通免费版）
+2. 点 **创建项目 → 导入 Git 仓库**，授权 GitHub，选 `kpl-livewall`
+3. 加速区域选 **全球可用区（不含中国大陆）**，构建设置不用改（`edgeone.json` 已配好），点部署
+4. 在域名注册商买个域名（.top/.xyz 首年约 10–30 元，如腾讯云 DNSPod/阿里云万网），项目里点 **域名管理 → 添加自定义域名**，按提示加一条 CNAME 解析，证书自动签发
+5. 以后分享这个域名，国内不用 VPN、不用备案
+- 免费版额度：构建 300 分钟/月、云函数 100 万次调用/月，个人用足够
+
+### 方案三：单文件版（不用部署，发文件给朋友）
+运行 `node tools/build-single.js` 生成 `kpl-livewall.html`（约 730KB），微信发给朋友，浏览器打开就能用：
+- 虎牙可直接播（浏览器直连虎牙接口，无需服务器）
+- 斗鱼/B站/抖音/快手接口不允许浏览器跨域，单文件版播不了，需用上面网站版

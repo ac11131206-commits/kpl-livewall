@@ -1,0 +1,16 @@
+# Netlify: *.netlify.app is reachable from mainland China without VPN
+# (unlike *.vercel.app which is DNS-poisoned). Functions run Node.js,
+# so lib/api.js (crypto + vm Douyu signing) works unchanged.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"

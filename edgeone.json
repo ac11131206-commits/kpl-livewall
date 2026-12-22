@@ -1,0 +1,1 @@
+{"cloudFunctions":{"mainlandRegions":["ap-guangzhou"],"nodejs":{"includeFiles":["lib/**","players.json"],"maxDuration":60},"overseasRegions":["ap-singapore"]},"nodeVersion":"20.18.0","outputDirectory":"public"}
