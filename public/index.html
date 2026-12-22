@@ -307,7 +307,35 @@ $('#cards').addEventListener('click',e=>{
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&renderGroupLimit<99){renderGroupLimit+=4;renderCards()}},{rootMargin:'600px'}).observe($('#moreSentinel'));
 ['q','pf','liveOnly'].forEach(id=>$('#'+id).addEventListener('input',renderCards));
 $('#btnRefresh').onclick=()=>{refreshStatus(true);tiles.forEach(t=>{t.retries=0;t.dead=false;playTile(t,true)})};
-$('#btnAllSound').onclick=()=>tiles.forEach(t=>{t.video.muted=false;if(t.video.volume===0)t.video.volume=.6;t.video.play().catch(()=>{});syncBar(t)});
+// Minimal audio path: native muted/volume ONLY (no WebAudio anywhere — routing
+// video audio through AudioContext on iOS Safari causes underruns/judder).
+// Unmuting must do nothing else: no play() on an already-playing element
+// (re-issuing play() while the audio session activates can hitch iOS),
+// no seek, no re-attach, no re-render. saveWall is debounced off the tap.
+let saveWallTimer=null;
+function saveWallSoon(){clearTimeout(saveWallTimer);saveWallTimer=setTimeout(saveWall,800)}
+function setSound(t,on){
+  const v=t.video;
+  if(on){
+    if(v.volume===0)v.volume=.6;
+    v.muted=false;
+    t.unmuteCount=(t.unmuteCount||0)+1;
+    if(t.suspended)resumeTile(t);       // was off-screen-suspended: reload properly
+    else if(v.paused)v.play().catch(()=>{}); // only if actually paused
+  }else{
+    v.muted=true;
+  }
+  syncBar(t);saveWallSoon();
+}
+function resumeTile(t){
+  t.suspended=false;t.lastProgressAt=Date.now();t.lastBufferAt=Date.now();
+  try{if(t.player&&t.player.load&&t.player.attachMediaElement)t.player.load();
+    else if(t.player&&t.player.startLoad)t.player.startLoad(-1);}catch(e){}
+  if(t.video.paused)t.video.play().catch(()=>{});
+}
+// Stagger 全部开声: activating two iOS audio sessions in the same tick can
+// make Safari pause one element; 350ms apart avoids the fight.
+$('#btnAllSound').onclick=()=>{[...tiles.values()].forEach((t,i)=>setTimeout(()=>setSound(t,true),i*350))};
 
 function addTile(p,opts={}){
   if(tiles.has(p.key)){tiles.get(p.key).el.scrollIntoView({behavior:'smooth'});return}
@@ -322,7 +350,15 @@ function addTile(p,opts={}){
   wall.appendChild(el);
   const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
   t.video.disablePictureInPicture=true;t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
-  el.querySelector('.snd').onclick=()=>{t.video.muted=!t.video.muted;if(!t.video.muted){t.video.play().catch(()=>{})}syncBar(t);saveWall()};
+  el.querySelector('.snd').onclick=()=>setSound(t,t.video.muted);
+  // Tap a system-paused tile to resume it (see watchdog anti-fight below).
+  t.video.addEventListener('click',()=>{if(t.video.paused&&!t.dead){t.systemPauses=[];resumeTile(t)}});
+  // Track pauses we did not cause: iOS may pause one unmuted element when
+  // another starts audio. Count them for diagnostics + watchdog backoff.
+  t.video.addEventListener('pause',()=>{if(t.started&&!t.suspended&&!t.dead){
+    t.pauseCount=(t.pauseCount||0)+1;
+    t.systemPauses=(t.systemPauses||[]).filter(x=>Date.now()-x<30000);
+    t.systemPauses.push(Date.now());}});
   el.querySelector('.q').onclick=()=>{ // cycle 流畅→高清→超清→原画 for this tile only
     t.quality=(t.quality+1)%4;syncQualityBtn(t);saveWall();
     toast(p.name+' 清晰度：'+QLABEL[t.quality]);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
@@ -342,10 +378,7 @@ function addTile(p,opts={}){
         else if(t.player&&t.player.stopLoad)t.player.stopLoad();}catch(err){}
       t.video.pause();
     }else if(e.isIntersecting&&t.suspended){
-      t.suspended=false;t.lastProgressAt=Date.now();t.lastBufferAt=Date.now();
-      try{if(t.player&&t.player.load&&t.player.attachMediaElement){t.player.load()}
-        else if(t.player&&t.player.startLoad)t.player.startLoad(-1);}catch(err){}
-      t.video.play().catch(()=>{});
+      resumeTile(t);
     }
   }),{threshold:.05}).observe(el);
 }
@@ -353,17 +386,22 @@ function setMsg(t,txt){if(t.msg.textContent!==txt)t.msg.textContent=txt;t.msg.hi
 async function copyDiag(t){
   const v=t.video,s=t.streams[t.idx]||{};
   const be=bufferEnd(v);
-  let frames='n/a';
+  let frames='n/a',droppedNow=null;
   try{const q=v.getVideoPlaybackQuality&&v.getVideoPlaybackQuality();
-    if(q)frames='dropped '+q.droppedVideoFrames+' / total '+q.totalVideoFrames;
-    else if(v.webkitDroppedFrameCount!=null)frames='dropped '+v.webkitDroppedFrameCount+' / decoded '+(v.webkitDecodedFrameCount??'?');}catch(e){}
+    if(q){frames='dropped '+q.droppedVideoFrames+' / total '+q.totalVideoFrames;droppedNow=q.droppedVideoFrames}
+    else if(v.webkitDroppedFrameCount!=null){frames='dropped '+v.webkitDroppedFrameCount+' / decoded '+(v.webkitDecodedFrameCount??'?');droppedNow=v.webkitDroppedFrameCount}}catch(e){}
+  if(droppedNow!=null&&t.lastDiagDropped!=null)frames+=' (自上次诊断 +'+(droppedNow-t.lastDiagDropped)+')';
+  if(droppedNow!=null)t.lastDiagDropped=droppedNow;
+  let audioInfo='audioTracks n/a';
+  try{if(v.audioTracks)audioInfo='audioTracks '+v.audioTracks.length+' enabled '+[...v.audioTracks].filter(a=>a.enabled).length}catch(e){}
   const lines=['KPL直播墙诊断 '+new Date().toLocaleString(),
     '选手: '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+')',
     '线路: '+(s.type||'?')+' '+(s.label||'')+' 档位 '+(t.actualTier!=null?QLABEL[t.actualTier]:'?')+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'Mbps':''),
     '分辨率: '+(v.videoWidth||'?')+'x'+(v.videoHeight||'?')+' readyState '+v.readyState+' networkState '+v.networkState,
     '缓冲 ahead: '+(be-v.currentTime).toFixed(1)+'s  currentTime '+v.currentTime.toFixed(1)+'  rate '+v.playbackRate,
     '帧: '+frames,
-    '状态: started='+t.started+' paused='+v.paused+' muted='+v.muted+' retries='+t.retries+' 解析 '+(t.resolveMs??'?')+'ms',
+    '状态: started='+t.started+' paused='+v.paused+' muted='+v.muted+' volume='+v.volume+' retries='+t.retries+' 解析 '+(t.resolveMs??'?')+'ms',
+    '音频: '+audioInfo+' 开声次数 '+(t.unmuteCount||0)+' 系统暂停 '+(t.pauseCount||0)+'次',
     '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
     'MSE: '+(window.MediaSource?'classic':window.ManagedMediaSource?'managed(MMS)':'none'),
     'UA: '+navigator.userAgent].join('\n');
@@ -482,7 +520,12 @@ async function attach(t){
         {enableStashBuffer:true,stashInitialSize:(multi?512:768)*1024,lazyLoad:false,
          // Less frequent SourceBuffer cleanup: each removal can stall appends.
          autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:90,autoCleanupMinBackwardDuration:45,
-         fixAudioTimestampGap:true,
+         // fixAudioTimestampGap inserts silence to fill audio DTS gaps.
+         // Muted, video free-runs smoothly; unmuted, the audio clock is
+         // master and each inserted gap forces video frames to drop/hold
+         // for A/V sync = 一卡一卡 only after 开声. Off on iOS (MMS);
+         // Douyu AAC gaps are small enough that native sync copes.
+         fixAudioTimestampGap:!isIOS,
          // Transmux in a worker so FLV parsing doesn't fight HLS decode/UI on
          // the main thread. Worker+MMS: mpegts 1.8 supports MMS on iOS 17.1+;
          // if the worker path errors before start we retry once without it.
@@ -525,7 +568,16 @@ setInterval(()=>{
       if(now-t.attachAt>20000&&noBuffer>8000)w.onFatal('startup-timeout');
       continue;
     }
-    if(v.paused){if(!t.suspended)v.play().catch(()=>{});continue}
+    if(v.paused){
+      // Anti-fight: if iOS keeps pausing this element (audio-session
+      // arbitration between two unmuted tiles), re-playing every second
+      // makes BOTH tiles stutter in a ping-pong. Back off: resume at most
+      // every 5s, and after 3 system pauses in 30s stop auto-resuming and
+      // let Edward tap the tile. Muted tiles never hit this.
+      const sp=(t.systemPauses||[]).filter(x=>now-x<30000);
+      if(sp.length>=3){if(t.msg.textContent==='')setMsg(t,'系统暂停了这一路，点画面继续')}
+      else if(now-(t.lastAutoResumeAt||0)>5000){t.lastAutoResumeAt=now;v.play().catch(()=>{})}
+      continue}
     // gentle live-edge chase (native HLS / HLS.js; mpegts chases internally)
     const isFlv=t.streams[t.idx]&&t.streams[t.idx].type==='flv';
     if(!isFlv&&!isIOS){
