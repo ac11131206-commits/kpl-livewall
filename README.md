@@ -37,3 +37,8 @@ node server.js
 - `GET /api/players` 选手目录
 - `GET /api/status` 直播状态（缓存 2 分钟；抖音/小红书为点开查，不参与批量检测）
 - `GET /api/resolve?platform=douyu&room=11739476` 解析直播流（最轻档优先）
+
+## Vercel 免费部署（推荐，无需绑卡）
+1. 打开 https://vercel.com/new ，用 GitHub 登录（Hobby 免费版，不用填信用卡）
+2. Import 仓库 `kpl-livewall`，Framework 选 Other，其余默认，点 Deploy
+3. 部署完得到 `kpl-livewall.vercel.app` 链接，谁都能打开；以后 GitHub 更新会自动重新部署
