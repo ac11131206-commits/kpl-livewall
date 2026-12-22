@@ -17,7 +17,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/resolve') {
       const platform = u.searchParams.get('platform') || '', room = (u.searchParams.get('room') || '').slice(0, 80);
       if (!platform || !room) return sendJson(res, { live: false, streams: [], message: '暂未收录，该选手暂无直播间信息' });
-      return sendJson(res, await resolveStream(platform, room));
+      return sendJson(res, await resolveStream(platform, room, u.searchParams.get('fresh') === '1'));
     }
     if (u.pathname === '/healthz') return sendJson(res, { ok: true });
     const file = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
