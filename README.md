@@ -65,7 +65,16 @@ node server.js
 5. 以后分享这个域名，国内不用 VPN、不用备案
 - 免费版额度：构建 300 分钟/月、云函数 100 万次调用/月，个人用足够
 
-### 方案三：单文件版（不用部署，发文件给朋友）
+### 方案三：Railway（免费，Netlify 额度用完时的替代，推荐先试这个）
+- 免费档每月 $5 资源额度、不绑卡；闲置几分钟会休眠，下一个人打开自动唤醒
+- 域名 `*.up.railway.app` 国内大多能直连（个别线路偶尔抽风，不保证 100%）
+1. 打开 https://railway.com ，点 **Login**，选 **GitHub** 登录授权（不用绑卡）
+2. 点 **New Project → Deploy from GitHub repo**，选仓库 `kpl-livewall`
+3. 构建设置不用改（仓库里 `Dockerfile` + `railway.toml` 已配好），等部署变绿
+4. 点服务卡片 → **Settings → Networking → Generate Domain**，得到 `https://xxx.up.railway.app` 链接，国内朋友不用 VPN 打开
+- 注意：新号先有 30 天试用（一次性 $5），试用结束服务会停，要去 **Plans** 页切到 **Free** 档再重新部署一次，之后每月 $5 免费额度长期跑
+
+### 方案四：单文件版（不用部署，发文件给朋友）
 运行 `node tools/build-single.js` 生成 `kpl-livewall.html`（约 730KB），微信发给朋友，浏览器打开就能用：
 - 虎牙可直接播（浏览器直连虎牙接口，无需服务器）
 - 斗鱼/B站/抖音/快手接口不允许浏览器跨域，单文件版播不了，需用上面网站版
