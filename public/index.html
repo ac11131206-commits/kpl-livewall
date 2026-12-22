@@ -78,6 +78,25 @@ const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya",
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const hasMSE=!!(window.MediaSource||window.ManagedMediaSource);
+// Player libs are self-hosted under /vendor (no foreign CDN: jsdelivr/bootcdn are
+// slow or blocked in mainland China, and a failed lib load must never look like a dead line).
+const LIBS={hls:['/vendor/hls.min.js','https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js'],
+  flv:['/vendor/mpegts.min.js','https://cdn.jsdelivr.net/npm/mpegts.js@1.8.2/dist/mpegts.min.js']};
+const libPromises={};
+function loadLib(name){
+  if(libPromises[name])return libPromises[name];
+  libPromises[name]=(async()=>{
+    for(const src of LIBS[name]||[]){
+      try{await new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=rej;document.head.appendChild(el)});
+        if(name==='hls'&&window.Hls)return true;
+        if(name==='flv'&&window.mpegts)return true;
+      }catch(e){}
+    }
+    return false;
+  })();
+  return libPromises[name];
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let players=[],statuses={},tiles=new Map(),statusAbort=null,renderGroupLimit=4,warnedMulti=false;
 function toPlayers(rows){const seen=new Map();return rows.map(([name,team,role,platform,room])=>{
@@ -277,11 +296,14 @@ function lineKey(t,s){return t.p.platform+':'+t.p.room+':'+s.type+':'+s.label}
 function markLine(t,s,ok){const h=lineHealth(),k=lineKey(t,s);h[k]=ok?{goodAt:Date.now()}:{badUntil:Date.now()+180000};
   const keys=Object.keys(h);if(keys.length>200)keys.slice(0,keys.length-200).forEach(x=>delete h[x]);saveLineHealth(h)}
 function orderStreams(t,streams){
+  // iPhone Safari has no classic MSE (ManagedMediaSource only iOS 17.1+):
+  // native HLS must always be tried before any FLV line on iOS.
+  if(isIOS)streams=[...streams.filter(x=>x.type==='hls'),...streams.filter(x=>x.type!=='hls')];
   const h=lineHealth(),now=Date.now();
   return streams.map((s,i)=>({s,i,
     bad:(h[lineKey(t,s)]||{}).badUntil>now?1:0,
     good:(h[lineKey(t,s)]||{}).goodAt||0}))
-    .sort((a,b)=>a.bad-b.bad||b.good-a.good||a.i-b.i).map(x=>x.s);
+    .sort((a,b)=>a.bad-b.bad||(isIOS?((a.s.type==='hls'?0:1)-(b.s.type==='hls'?0:1)):0)||b.good-a.good||a.i-b.i).map(x=>x.s);
 }
 async function playTile(t,force){
   if(t.dead&&!force)return;
@@ -301,7 +323,8 @@ async function attach(t){
   const s=t.streams[t.idx];if(!s){reResolve(t);return}
   t.started=false;t.stableSince=0;t.recoverTried=false;
   t.lastTime=-1;t.lastProgressAt=Date.now();t.lastBufferEnd=0;t.lastBufferAt=Date.now();t.attachAt=Date.now();
-  t.msg.textContent='加载中…（'+s.label+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
+  const proto=s.type==='hls'?(isIOS?'原生HLS':'HLS'):'FLV';
+  t.msg.textContent='加载中…（'+proto+'·'+s.label+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
   const v=t.video;const multi=tiles.size>=3;
   let errorHandled=false;
   const onFatal=why=>{
@@ -338,16 +361,23 @@ async function attach(t){
         onFatal('hls')});
     }else{v.src=s.url;tryPlay()}
   }else if(s.type==='flv'){
-    if(await loadLib('flv')&&flvjs.isSupported()){
+    if(!hasMSE){ // iOS <17.1: FLV can never play here; don't loop reconnecting
+      const hasHls=t.streams.some(x=>x.type==='hls');
+      if(hasHls){onFatal('ios-no-mse');return}
+      t.dead=true;clearInterval(t.watchdog);
+      t.msg.textContent='此平台只有FLV流，iPhone需升级iOS 17.1以上才能播，或点重连/去原站看';
+      return;
+    }
+    if(await loadLib('flv')&&window.mpegts&&mpegts.isSupported()){
       if(gen!==t.gen)return;
-      t.player=flvjs.createPlayer({type:'flv',url:s.url,isLive:true,hasAudio:true,hasVideo:true},
+      t.player=mpegts.createPlayer({type:'flv',url:s.url,isLive:true,hasAudio:true,hasVideo:true},
         {enableStashBuffer:true,stashInitialSize:multi?512:256,lazyLoad:false,
          autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15,
          fixAudioTimestampGap:true,enableWorker:false});
       t.player.attachMediaElement(v);t.player.load();
-      t.player.on(flvjs.Events.ERROR,(type,detail)=>onFatal('flv:'+detail));
+      t.player.on(mpegts.Events.ERROR,(type,detail)=>onFatal('flv:'+type+'/'+detail));
       tryPlay();
-    }else onFatal('no-flv');
+    }else onFatal('播放器库加载失败');
   }else{v.src=s.url;tryPlay()}
   v.onerror=()=>onFatal('video-error');
 }
@@ -392,7 +422,7 @@ function failover(t,why){
   // multi-stream: failover only within lightest tier, never jump to heavier quality
   const first=t.streams[0];
   do{t.idx++}while(tiles.size>=3&&t.idx<t.streams.length&&first&&t.streams[t.idx].bitrate>Math.max(first.bitrate*1.2,first.bitrate+100));
-  if(t.idx<t.streams.length){t.msg.textContent='这条线不通，换线中…';attach(t)}
+  if(t.idx<t.streams.length){t.msg.textContent='这条线不通（'+why+'），换线中…';attach(t)}
   else reResolve(t);
 }
 function nextLine(t){failover(t,'manual')}
