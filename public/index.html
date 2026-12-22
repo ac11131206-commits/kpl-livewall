@@ -54,7 +54,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-22 22:45</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 00:30</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
@@ -86,7 +86,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-22 22:45';
+const APP_VERSION='v12-23 00:30';
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMSE=!!(window.MediaSource||window.ManagedMediaSource);
 // Player libs are self-hosted under /vendor (no foreign CDN: jsdelivr/bootcdn are
@@ -322,27 +322,62 @@ function saveWallSoon(){clearTimeout(saveWallTimer);saveWallTimer=setTimeout(sav
 // was worse: 2x MMS transmux on iPhone = laggy, not playing, and recovery
 // re-attaches replayed segments （重复播放）. Decisive rule now: muted tiles
 // ALWAYS native HLS (light, muted multi was smooth); only a tile unmuted
-// BEYOND the first unmuted tile converts to FLV. Douyu stays FLV (no HLS).
+// BEYOND the first unmuted tile converts off native HLS. v22:45 converted
+// it to FLV/mpegts, but on Edward's iPhone that tile just buffered+repeated
+// (FLV transmux too heavy/broken there). Now the converted tile plays the
+// SAME HLS variant through hls.js on ManagedMediaSource: remux-only, much
+// lighter than FLV transmux, and an MMS element should not trigger native
+// audio arbitration. FLV is only a fallback if hls.js is unsupported/fails.
+// Douyu stays FLV (no HLS exists).
 function curStream(t){return t.streams&&t.streams[t.idx]}
-function isNativeHLS(t){const s=curStream(t);return !!(isIOS&&s&&s.type==='hls')}
+function isNativeHLS(t){const s=curStream(t);return !!(isIOS&&s&&s.type==='hls'&&!t.useHlsJs)}
+function isHlsJsTile(t){const s=curStream(t);return !!(s&&s.type==='hls'&&t.useHlsJs)}
 function otherNativeHLS(t,unmutedOnly){return [...tiles.values()].some(o=>o!==t&&isNativeHLS(o)&&(!unmutedOnly||!o.video.muted))}
 function otherUnmuted(t){return [...tiles.values()].some(o=>o!==t&&(o.wantSound||!o.video.muted))}
-function shouldPreferFlv(ios,mse,wantSound,hasOtherUnmuted){return !!(ios&&mse&&wantSound&&hasOtherUnmuted)}
-function streamProtoRank(s,preferFlv){return preferFlv?(s.type==='flv'?0:1):(s.type==='hls'?0:1)}
+function shouldUseHlsJs(ios,mse,wantSound,hasOtherUnmuted){return !!(ios&&mse&&wantSound&&hasOtherUnmuted)}
+function streamProtoRank(s){return s.type==='hls'?0:1} // HLS first always on iOS; FLV is fallback only
 function hasFlvVariant(t){return (t.streams||[]).some(s=>s.type==='flv')||(t.allStreams||[]).some(s=>s.type==='flv'&&(s.tier??0)<=(t.actualTier??t.quality??0))}
+function hasHlsVariant(t){return (t.streams||[]).some(s=>s.type==='hls')||(t.allStreams||[]).some(s=>s.type==='hls'&&(s.tier??0)<=(t.actualTier??t.quality??0))}
 function switchToFlv(t,reason){
   if(!isIOS||!hasMSE||t.dead)return false;
   const now=Date.now();
   t.protoSwitches=(t.protoSwitches||[]).filter(x=>now-x<300000);
   if(t.protoSwitches.length>=3){t.protoNote='协议切换已达上限（'+reason+'），保持当前线路';return false}
   if(!hasFlvVariant(t))return false;
-  t.preferFlv=true;
+  t.preferFlv=true;t.useHlsJs=false;
   const ordered=orderStreams(t,t.allStreams&&t.allStreams.length?t.allStreams:t.streams);
   const idx=ordered.findIndex(s=>s.type==='flv');
   if(idx<0)return false;
   t.streams=ordered;t.idx=idx;t.retries=0;t.failTimes=[];t.systemPauses=[];
   t.protoSwitches.push(now);t.protoNote='已切FLV：'+reason;
-  toast(t.p.name+' 已自动切到FLV线路，两路声音互不抢');
+  toast(t.p.name+' 已自动切到FLV线路（备用），两路声音互不抢');
+  attach(t);return true;
+}
+function switchToConverted(t,reason){
+  // 2nd+ unmuted tile: hls.js/MMS on the same HLS variant first;
+  // FLV only if there is no HLS variant at all.
+  if(!isIOS||!hasMSE||t.dead)return false;
+  if(!hasHlsVariant(t))return switchToFlv(t,reason);
+  const now=Date.now();
+  t.protoSwitches=(t.protoSwitches||[]).filter(x=>now-x<300000);
+  if(t.protoSwitches.length>=3){t.protoNote='协议切换已达上限（'+reason+'），保持当前线路';return false}
+  const ordered=orderStreams(t,t.allStreams&&t.allStreams.length?t.allStreams:t.streams);
+  const idx=ordered.findIndex(s=>s.type==='hls');
+  if(idx<0)return switchToFlv(t,reason);
+  t.streams=ordered;t.idx=idx;t.retries=0;t.failTimes=[];t.systemPauses=[];
+  t.useHlsJs=true;t.preferFlv=false;t.hlsJsFailed=false;
+  t.protoSwitches.push(now);t.protoNote='已切HLS.js：'+reason;
+  toast(t.p.name+' 已自动切到轻量线路，两路声音互不抢');
+  attach(t);return true;
+}
+function fallbackToFlv(t,why){
+  // hls.js unsupported/failed before start: one FLV attempt, else give up
+  // to normal failover. Guarded so it can never loop.
+  if(t.hlsJsFailed)return false;
+  const idx=(t.streams||[]).findIndex(s=>s.type==='flv');
+  if(idx<0)return false;
+  t.hlsJsFailed=true;t.useHlsJs=false;t.preferFlv=true;t.idx=idx;
+  t.protoNote='HLS.js不可用（'+why+'），回退FLV备用线路';
   attach(t);return true;
 }
 function setSound(t,on){
@@ -351,12 +386,12 @@ function setSound(t,on){
     if(v.volume===0)v.volume=.6;
     t.wantSound=true;
     // Proactive: unmuting a native-HLS tile when ANOTHER tile already has
-    // sound -> move THIS tile (beyond the first unmuted) to FLV first.
+    // sound -> move THIS tile (beyond the first unmuted) to hls.js first.
     // First unmuted tile stays native HLS (lightest).
     if(isNativeHLS(t)&&otherUnmuted(t)){
       v.muted=false;t.unmuteCount=(t.unmuteCount||0)+1;
-      if(switchToFlv(t,'多路开声切FLV避开音频仲裁')){syncBar(t);saveWallSoon();return}
-      toast(t.p.name+' 只有原生HLS线路，两路开声时系统可能暂停一路');
+      if(switchToConverted(t,'多路开声切HLS.js避开音频仲裁')){syncBar(t);saveWallSoon();return}
+      toast(t.p.name+' 无法切换轻量线路，两路开声时系统可能暂停一路');
     }
     v.muted=false;
     t.unmuteCount=(t.unmuteCount||0)+1;
@@ -364,7 +399,7 @@ function setSound(t,on){
     else if(v.paused)v.play().catch(()=>{}); // only if actually paused
   }else{
     t.wantSound=false;
-    t.preferFlv=false; // muted again: next resolve returns to native HLS
+    t.preferFlv=false;t.useHlsJs=false; // muted again: next resolve returns to native HLS
     v.muted=true;
   }
   syncBar(t);saveWallSoon();
@@ -400,7 +435,7 @@ function addTile(p,opts={}){
   // Tap a system-paused tile to resume it (see watchdog anti-fight below).
   t.video.addEventListener('click',()=>{if(t.video.paused&&!t.dead){t.systemPauses=[];
     t.resumeTries=0;
-    if(isNativeHLS(t)&&otherUnmuted(t)&&switchToFlv(t,'点画面时切FLV避开音频仲裁'))return;
+    if(isNativeHLS(t)&&otherUnmuted(t)&&switchToConverted(t,'点画面时切HLS.js避开音频仲裁'))return;
     resumeTile(t)}});
   // Track pauses we did not cause: iOS may pause one unmuted element when
   // another starts audio. Count them for diagnostics + watchdog backoff.
@@ -466,7 +501,7 @@ async function copyDiag(t){
     '帧: '+frames,
     '状态: started='+t.started+' paused='+v.paused+' muted='+v.muted+' volume='+v.volume+' retries='+t.retries+' 解析 '+(t.resolveMs??'?')+'ms',
     '音频: '+audioInfo+' 开声次数 '+(t.unmuteCount||0)+' 系统暂停 '+(t.pauseCount||0)+'次',
-    '协议: '+(isNativeHLS(t)?'原生HLS':(s.type||'?'))+' 切换记录: '+(t.protoNote||'无')+'（共'+(t.protoSwitches||[]).length+'次）',
+    '协议: '+(isNativeHLS(t)?'原生HLS':isHlsJsTile(t)?'HLS.js(MMS)':(s.type||'?'))+' 切换记录: '+(t.protoNote||'无')+'（共'+(t.protoSwitches||[]).length+'次）',
     '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
     'MSE: '+(window.MediaSource?'classic':window.ManagedMediaSource?'managed(MMS)':'none'),
     'UA: '+navigator.userAgent].join('\n');
@@ -496,18 +531,19 @@ function orderStreams(t,streams){
   const target=below.length?below[below.length-1]:tiers[0]; // only higher tier offered
   t.actualTier=target;syncQualityBtn(t);
   const usable=streams.filter(x=>(x.tier??0)<=target);
-  // iOS: native HLS by default (muted multi-tile is smooth). Prefer FLV
-  // only when this tile wants sound AND another tile already has sound
-  // (unmuted beyond the first). No MSE (iOS <17.1) -> keep native HLS.
-  const preferFlv=shouldPreferFlv(isIOS,hasMSE,t.wantSound,otherUnmuted(t));
-  if(preferFlv&&!t.protoNote)t.protoNote='第二个开声的格子，优先FLV（避开iOS音频仲裁）';
+  // iOS: native HLS by default (muted multi-tile is smooth). Convert to
+  // hls.js/MMS only when this tile wants sound AND another tile already
+  // has sound (unmuted beyond the first). HLS variants stay first in the
+  // list either way; FLV trails as fallback. No MSE -> keep native HLS.
+  const convert=shouldUseHlsJs(isIOS,hasMSE,t.wantSound,otherUnmuted(t));
+  if(convert){t.useHlsJs=true;if(!t.protoNote)t.protoNote='第二个开声的格子，HLS.js轻量播放（避开iOS音频仲裁）'}
   const h=lineHealth(),now=Date.now();
   return usable.map((s,i)=>({s,i,
     bad:(h[lineKey(t,s)]||{}).badUntil>now?1:0,
     good:(h[lineKey(t,s)]||{}).goodAt||0}))
     .sort((a,b)=>(b.s.tier??0)-(a.s.tier??0) // target tier first, then lower for failover
       ||a.bad-b.bad
-      ||(isIOS?(streamProtoRank(a.s,preferFlv)-streamProtoRank(b.s,preferFlv)):0)
+      ||(isIOS?(streamProtoRank(a.s)-streamProtoRank(b.s)):0)
       ||b.good-a.good
       ||(((a.s.tier??0)===target)?(b.s.bitrate||0)-(a.s.bitrate||0):(a.s.bitrate||0)-(b.s.bitrate||0))
       ||a.i-b.i).map(x=>x.s);
@@ -540,7 +576,9 @@ async function attach(t){
   const s=t.streams[t.idx];if(!s){reResolve(t);return}
   t.started=false;t.stableSince=0;t.recoverTried=false;
   t.lastTime=-1;t.lastProgressAt=Date.now();t.lastBufferEnd=0;t.lastBufferAt=Date.now();t.attachAt=Date.now();
-  const proto=s.type==='hls'?(isIOS?'原生HLS':'HLS'):'FLV';
+  if(s.type==='flv')t.useHlsJs=false;
+  const proto=s.type==='hls'?(t.useHlsJs?'HLS.js':isIOS?'原生HLS':'HLS'):'FLV';
+  t.engine=s.type==='flv'?'flv':(t.useHlsJs?'hlsjs':'native');
   t.actualTier=s.tier??t.actualTier;syncQualityBtn(t);
   setMsg(t,'加载中…（'+proto+'·'+s.label+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'M':'')+(s.onlyTier?'·仅此档':'')+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）');
   const v=t.video;const multi=tiles.size>=2;
@@ -569,20 +607,30 @@ async function attach(t){
   })};
   v.oncanplay=()=>{if(gen===t.gen&&v.paused&&!t.suspended)tryPlay()};
   startWatchdog(t,gen,s,onFatal);
-  if(s.type==='hls'&&(isIOS&&v.canPlayType('application/vnd.apple.mpegurl'))){v.preload='auto';v.src=s.url;tryPlay()}
+  if(s.type==='hls'&&!t.useHlsJs&&(isIOS&&v.canPlayType('application/vnd.apple.mpegurl'))){v.preload='auto';v.src=s.url;tryPlay()}
   else if(s.type==='hls'){
     if(await loadLib('hls')&&Hls.isSupported()){
       if(gen!==t.gen)return;
-      t.player=new Hls({maxBufferLength:multi?24:18,maxMaxBufferLength:60,backBufferLength:0,maxBufferSize:multi?30*1000*1000:60*1000*1000,
+      // Converted (2nd-unmuted) tile: light remux-only config. Low-latency
+      // mode OFF (it chases the edge and judders), small 10s buffer,
+      // sync 3 segments from live edge, transmux in a worker.
+      t.player=new Hls(t.useHlsJs?{lowLatencyMode:false,enableWorker:true,
+        maxBufferLength:10,maxMaxBufferLength:20,backBufferLength:0,
+        maxBufferSize:20*1000*1000,liveSyncDurationCount:3,liveMaxLatencyDurationCount:6,
+        fragLoadingMaxRetry:6,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:6,
+        fragLoadingRetryDelay:1000,manifestLoadingRetryDelay:1000}
+      :{lowLatencyMode:false,enableWorker:true,maxBufferLength:multi?24:18,maxMaxBufferLength:60,backBufferLength:0,maxBufferSize:multi?30*1000*1000:60*1000*1000,
         liveSyncDuration:multi?10:6,liveMaxLatencyDuration:multi?30:18,
         fragLoadingMaxRetry:6,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:6,
         fragLoadingRetryDelay:1000,manifestLoadingRetryDelay:1000});
       t.player.loadSource(s.url);t.player.attachMedia(v);
       t.player.on(Hls.Events.MANIFEST_PARSED,tryPlay);
       t.player.on(Hls.Events.ERROR,(e,d)=>{if(!d.fatal)return;
+        if(t.useHlsJs&&!t.started&&fallbackToFlv(t,'hls.js fatal'))return;
         if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&t.started&&!t.recoverTried){t.recoverTried=true;setMsg(t,'缓冲中…');try{t.player.startLoad(-1)}catch(e){}t.lastProgressAt=Date.now();return}
         onFatal('hls')});
-    }else{v.src=s.url;tryPlay()}
+    }else if(t.useHlsJs&&fallbackToFlv(t,'hls.js unsupported')){return}
+    else{v.src=s.url;tryPlay()}
   }else if(s.type==='flv'){
     if(!hasMSE){ // iOS <17.1: FLV can never play here; don't loop reconnecting
       const hasHls=t.streams.some(x=>x.type==='hls');
@@ -594,7 +642,7 @@ async function attach(t){
     if(await loadLib('flv')&&window.mpegts&&mpegts.isSupported()){
       if(gen!==t.gen)return;
       t.player=mpegts.createPlayer({type:'flv',url:s.url,isLive:true,hasAudio:true,hasVideo:true},
-        {enableStashBuffer:true,stashInitialSize:(multi?1024:768)*1024,lazyLoad:false,
+        {enableStashBuffer:true,stashInitialSize:1024*1024,lazyLoad:false,
          // Less frequent SourceBuffer cleanup: each removal can stall appends.
          autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:90,autoCleanupMinBackwardDuration:45,
          // fixAudioTimestampGap inserts silence to fill audio DTS gaps.
@@ -670,10 +718,10 @@ setInterval(()=>{
       // Self-heal, threshold = ONE system pause: native-HLS tile paused in
       // a multi-tile wall -> switch to FLV variant (same tier) and resume
       // with sound, no tap needed, no waiting for a 2nd pause.
-      if(sp.length>=1&&isNativeHLS(t)&&otherUnmuted(t)&&switchToFlv(t,'系统暂停原生HLS（音频仲裁）'))continue;
+      if(sp.length>=1&&isNativeHLS(t)&&otherUnmuted(t)&&switchToConverted(t,'系统暂停原生HLS（音频仲裁）'))continue;
       const curS=curStream(t);
-      if(curS&&curS.type==='flv'){
-        // FLV/MMS is not part of native audio arbitration, so a system
+      if(curS&&(curS.type==='flv'||isHlsJsTile(t))){
+        // MMS (FLV or hls.js) is not part of native audio arbitration, so a system
         // pause here should yield to play(): retry spaced, up to 8 times
         // (~20s), instead of giving up. resumeTries resets on progress.
         if((t.resumeTries||0)<8&&now-(t.lastAutoResumeAt||0)>2500){
@@ -685,7 +733,7 @@ setInterval(()=>{
           setMsg(t,'系统暂停了这一路，点画面继续');
         continue}
       // Native HLS with no FLV variant (or single tile): anti-fight backoff.
-      if(sp.length>=2){if(t.msg.textContent==='')setMsg(t,hasFlvVariant(t)?'系统暂停了这一路，点画面继续':'系统暂停了这一路（无FLV线路可切），点画面继续')}
+      if(sp.length>=2){if(t.msg.textContent==='')setMsg(t,'系统暂停了这一路，点画面继续')}
       else if(now-(t.lastAutoResumeAt||0)>5000){t.lastAutoResumeAt=now;v.play().catch(()=>{})}
       continue}
     // gentle live-edge chase (native HLS / HLS.js; mpegts chases internally)
