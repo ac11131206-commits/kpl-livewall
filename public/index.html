@@ -49,6 +49,7 @@ button:active{background:#2a3850}
 <header><b>KPL直播墙</b><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnRefresh">全部刷新</button>
+<label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
 <select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
 <option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
 <button id="btnFs">全屏</button></header>
@@ -99,6 +100,11 @@ function loadLib(name){
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let players=[],statuses={},tiles=new Map(),statusAbort=null,renderGroupLimit=4,warnedMulti=false;
+// Quality: 0=流畅（最低，默认） 1=高清 2=超清 3=原画. Default is the lowest tier
+// for every tile; rooms that only offer a higher tier use that and say 仅此档.
+const QLABEL=['流畅','高清','超清','原画'];
+let globalQuality=parseInt(localStorage.getItem('kpl-quality')??'0',10);
+if(!(globalQuality>=0&&globalQuality<=3))globalQuality=0;
 function toPlayers(rows){const seen=new Map();return rows.map(([name,team,role,platform,room])=>{
   let key=platform&&room?platform+':'+room:'none:'+team+':'+name;
   const n=(seen.get(key)||0)+1;seen.set(key,n);if(n>1)key+='#'+name;
@@ -109,9 +115,13 @@ function allPlayers(){return[...custom,...players]}
 const saved=JSON.parse(localStorage.getItem('kpl-wall')||'[]');
 $('#layout').value=localStorage.getItem('kpl-layout')||'auto';wall.dataset.layout=$('#layout').value;
 $('#layout').onchange=e=>{wall.dataset.layout=e.target.value;localStorage.setItem('kpl-layout',e.target.value)};
+$('#quality').value=String(globalQuality);
+$('#quality').onchange=e=>{globalQuality=parseInt(e.target.value,10);localStorage.setItem('kpl-quality',String(globalQuality));
+  tiles.forEach(t=>{t.quality=globalQuality;syncQualityBtn(t);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)});
+  toast('清晰度已切换为'+QLABEL[globalQuality]+(globalQuality===0?'（最低，最流畅）':''))};
 $('#btnFs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 let toastTimer;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3200)}
-function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:t.video.muted,volume:t.video.volume}))))}
+function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:t.video.muted,volume:t.video.volume,quality:t.quality}))))}
 
 // ---------- custom add: link/room parser (unit-tested, keep markers) ----------
 //__PARSER_START__
@@ -270,17 +280,20 @@ function addTile(p,opts={}){
   el.innerHTML=`<video playsinline webkit-playsinline muted></video><div class="msg">解析中…</div>
   <div class="bar"><span class="nm">${esc(p.name)}</span><span class="badge">${PLAT[p.platform]||''}</span>
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
-  <button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
+  <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
-  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false};
+  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
   t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
   el.querySelector('.snd').onclick=()=>{t.video.muted=!t.video.muted;if(!t.video.muted){t.video.play().catch(()=>{})}syncBar(t);saveWall()};
+  el.querySelector('.q').onclick=()=>{ // cycle 流畅→高清→超清→原画 for this tile only
+    t.quality=(t.quality+1)%4;syncQualityBtn(t);saveWall();
+    toast(p.name+' 清晰度：'+QLABEL[t.quality]);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.re').onclick=()=>{t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.rm').onclick=()=>{destroyPlayer(t);el.remove();tiles.delete(p.key);saveWall()};
   t.video.addEventListener('playing',()=>{t.msg.textContent='';t.started=true;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now()});
   t.video.addEventListener('waiting',()=>{if(!t.video.paused)t.msg.textContent='缓冲中…'});
-  tiles.set(p.key,t);syncBar(t);saveWall();
-  if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('多路播放已自动用最流畅画质，防卡顿')}
+  tiles.set(p.key,t);syncBar(t);syncQualityBtn(t);saveWall();
+  if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('默认已是最低清晰度（流畅），多路播放更稳；可在顶部改清晰度')}
   setTimeout(()=>playTile(t),tiles.size*350);
   new IntersectionObserver(es=>es.forEach(e=>{
     if(!e.isIntersecting&&t.video.muted&&!t.video.paused){t.suspended=true;t.video.pause()}
@@ -288,6 +301,8 @@ function addTile(p,opts={}){
   }),{threshold:.05}).observe(el);
 }
 function syncBar(t){t.el.querySelector('.snd').textContent=t.video.muted?'开声':'静音'}
+function syncQualityBtn(t){const b=t.el.querySelector('.q');if(!b)return;
+  b.textContent=(t.actualTier!=null&&t.actualTier!==t.quality)?QLABEL[t.actualTier]+'·仅此档':QLABEL[t.quality]}
 function destroyPlayer(t){clearTimeout(t.stallTimer);clearInterval(t.watchdog);t.gen++;if(t.player){try{t.player.destroy()}catch(e){}t.player=null}t.video.onerror=null;t.video.removeAttribute('src');t.video.load()}
 // ---- line health memory: start on last-good line, skip recently-failed lines ----
 function lineHealth(){try{return JSON.parse(localStorage.getItem('kpl-line-health')||'{}')}catch(e){return{}}}
@@ -296,14 +311,24 @@ function lineKey(t,s){return t.p.platform+':'+t.p.room+':'+s.type+':'+s.label}
 function markLine(t,s,ok){const h=lineHealth(),k=lineKey(t,s);h[k]=ok?{goodAt:Date.now()}:{badUntil:Date.now()+180000};
   const keys=Object.keys(h);if(keys.length>200)keys.slice(0,keys.length-200).forEach(x=>delete h[x]);saveLineHealth(h)}
 function orderStreams(t,streams){
+  const sel=t.quality??globalQuality;
+  const tiers=[...new Set(streams.map(x=>x.tier??0))].sort((a,b)=>a-b);
+  const below=tiers.filter(x=>x<=sel);
+  const target=below.length?below[below.length-1]:tiers[0]; // only higher tier offered
+  t.actualTier=target;syncQualityBtn(t);
+  const usable=streams.filter(x=>(x.tier??0)<=target);
   // iPhone Safari has no classic MSE (ManagedMediaSource only iOS 17.1+):
-  // native HLS must always be tried before any FLV line on iOS.
-  if(isIOS)streams=[...streams.filter(x=>x.type==='hls'),...streams.filter(x=>x.type!=='hls')];
+  // native HLS must always be tried before any FLV line on iOS (within a tier).
   const h=lineHealth(),now=Date.now();
-  return streams.map((s,i)=>({s,i,
+  return usable.map((s,i)=>({s,i,
     bad:(h[lineKey(t,s)]||{}).badUntil>now?1:0,
     good:(h[lineKey(t,s)]||{}).goodAt||0}))
-    .sort((a,b)=>a.bad-b.bad||(isIOS?((a.s.type==='hls'?0:1)-(b.s.type==='hls'?0:1)):0)||b.good-a.good||a.i-b.i).map(x=>x.s);
+    .sort((a,b)=>(b.s.tier??0)-(a.s.tier??0) // target tier first, then lower for failover
+      ||a.bad-b.bad
+      ||(isIOS?((a.s.type==='hls'?0:1)-(b.s.type==='hls'?0:1)):0)
+      ||b.good-a.good
+      ||(((a.s.tier??0)===target)?(b.s.bitrate||0)-(a.s.bitrate||0):(a.s.bitrate||0)-(b.s.bitrate||0))
+      ||a.i-b.i).map(x=>x.s);
 }
 async function playTile(t,force){
   if(t.dead&&!force)return;
@@ -324,7 +349,8 @@ async function attach(t){
   t.started=false;t.stableSince=0;t.recoverTried=false;
   t.lastTime=-1;t.lastProgressAt=Date.now();t.lastBufferEnd=0;t.lastBufferAt=Date.now();t.attachAt=Date.now();
   const proto=s.type==='hls'?(isIOS?'原生HLS':'HLS'):'FLV';
-  t.msg.textContent='加载中…（'+proto+'·'+s.label+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
+  t.actualTier=s.tier??t.actualTier;syncQualityBtn(t);
+  t.msg.textContent='加载中…（'+proto+'·'+s.label+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'M':'')+(s.onlyTier?'·仅此档':'')+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
   const v=t.video;const multi=tiles.size>=3;
   let errorHandled=false;
   const onFatal=why=>{
@@ -419,9 +445,9 @@ function failover(t,why){
   if(t.failTimes.length>6){ // rapid cycle cap: cool down instead of thrashing
     t.msg.textContent='网络不稳，等待重试…';destroyPlayer(t);
     setTimeout(()=>{if(tiles.has(t.p.key)){t.failTimes=[];playTile(t,true)}},20000);return}
-  // multi-stream: failover only within lightest tier, never jump to heavier quality
-  const first=t.streams[0];
-  do{t.idx++}while(tiles.size>=3&&t.idx<t.streams.length&&first&&t.streams[t.idx].bitrate>Math.max(first.bitrate*1.2,first.bitrate+100));
+  // t.streams is already quality-filtered (target tier then lower, never above
+  // the selected quality), so failover just walks the list.
+  t.idx++;
   if(t.idx<t.streams.length){t.msg.textContent='这条线不通（'+why+'），换线中…';attach(t)}
   else reResolve(t);
 }
