@@ -2,14 +2,18 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KPL直播墙</title>
-<script src="https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<link rel="preconnect" href="https://cdn.bootcdn.net" crossorigin>
+<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="//mp.huya.com">
+<link rel="dns-prefetch" href="//open.douyucdn.cn">
+<link rel="dns-prefetch" href="//www.douyu.com">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0e13;color:#e8edf5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 header{position:sticky;top:0;z-index:20;background:#11161f;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid #222b3a}
 header b{font-size:18px;margin-right:4px}.live-count{color:#ff5a5a;font-size:13px}
 button,select,input{background:#1c2534;color:#e8edf5;border:1px solid #2c3a50;border-radius:8px;padding:7px 11px;font-size:14px}
 button:active{background:#2a3850}
+#btnAdd{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
 #wall{display:grid;gap:8px;padding:8px;grid-template-columns:1fr}
 @media(min-width:640px){#wall[data-layout="auto"]{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 #wall[data-layout="cols1"]{grid-template-columns:1fr}#wall[data-layout="cols2"]{grid-template-columns:1fr 1fr}
@@ -23,68 +27,217 @@ button:active{background:#2a3850}
 #dir{padding:8px 12px 40px}h2{font-size:16px;margin:14px 0 8px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.card{background:#141b27;border:1px solid #222b3a;border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%}
-.card .nm{font-weight:600;font-size:15px}.card .meta{color:#93a4bb;font-size:12px;margin-top:3px}
+.card{background:#141b27;border:1px solid #222b3a;border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%;position:relative}
+.card .nm{font-weight:600;font-size:15px}.card .meta{color:#93a4bb;font-size:12px;margin-top:3px;word-break:break-all}
 .badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#2c3a50;margin-left:6px;vertical-align:1px}
 .badge.live{background:#d92d20;color:#fff}.badge.check{background:#7a5b00;color:#ffe9a8}
 .empty{color:#93a4bb;padding:24px;text-align:center}
 .team-h{font-size:15px;margin:18px 0 8px;color:#c8d4e6}
 .card.unrecorded{opacity:.45}
 .badge.none{background:#333d4d;color:#93a4bb}
+.card .del{position:absolute;top:4px;right:4px;padding:2px 8px;font-size:12px;background:#2a1620;border-color:#5a2436;color:#ff9db0}
+#addPanel{display:none;margin:8px;padding:14px;background:#141b27;border:1px solid #2c3a50;border-radius:12px}
+#addPanel.open{display:block}
+#addPanel h3{margin:0 0 10px;font-size:16px}
+#addPanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#addPanel input{flex:1;min-width:150px}
+#addPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
+#addErr{color:#ff9db0;font-size:13px;min-height:18px}
+#btnAddGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
 <header><b>KPL直播墙</b><span class="live-count" id="liveCount"></span>
+<button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnRefresh">全部刷新</button>
 <select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
 <option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
 <button id="btnFs">全屏</button></header>
-<section id="wall" data-layout="auto"><div class="empty" id="wallEmpty">点下方选手上墙播放（只播画面）</div></section>
+<div id="addPanel">
+<h3>添加直播间（想加哪个加哪个）</h3>
+<div class="row"><input id="addInput" placeholder="粘贴直播链接，或输入房间号/账号" autocomplete="off"></div>
+<div class="row">
+<select id="addPlat"><option value="">平台：自动识别</option><option value="douyu">斗鱼</option><option value="huya">虎牙</option>
+<option value="douyin">抖音</option><option value="bilibili">B站</option><option value="kuaishou">快手</option><option value="xiaohongshu">小红书</option></select>
+<input id="addName" placeholder="名字（可选，不填自动生成）" autocomplete="off">
+<button id="btnAddGo">添加并播放</button><button id="btnAddClose">关闭</button></div>
+<div id="addErr"></div>
+<div class="hint">支持粘贴斗鱼/虎牙/抖音/快手/B站直播链接自动识别；也可以选平台后直接填房间号。添加后会保存在「我的添加」里，下次打开还在。</div>
+</div>
+<section id="wall" data-layout="auto"><div class="empty" id="wallEmpty">点下方选手上墙播放（只播画面），或点「＋ 添加直播间」加任意房间</div></section>
 <section id="dir"><h2>选手目录</h2>
-<div class="filters"><input id="q" placeholder="搜索选手/战队" style="flex:1;min-width:140px">
+<div class="filters"><input id="q" placeholder="搜索选手/战队/我添加的" style="flex:1;min-width:140px">
 <select id="pf"><option value="">全部平台</option><option value="douyu">斗鱼</option><option value="huya">虎牙</option>
 <option value="douyin">抖音</option><option value="bilibili">B站</option><option value="kuaishou">快手</option><option value="xiaohongshu">小红书</option><option value="none">暂未收录</option></select>
 <label style="font-size:14px"><input type="checkbox" id="liveOnly"> 只看直播中</label></div>
-<div id="cards"></div></section>
+<div id="cards"></div><div id="moreSentinel"></div></section>
+<div id="toast"></div>
 <script>
+// Catalog embedded at build time (tools/embed-players.js) so the directory renders
+// instantly in one request; /api/players refreshes it in the background.
+const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
-let players=[],statuses={},tiles=new Map();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let players=[],statuses={},tiles=new Map(),statusAbort=null,renderGroupLimit=4,warnedMulti=false;
+function toPlayers(rows){const seen=new Map();return rows.map(([name,team,role,platform,room])=>{
+  let key=platform&&room?platform+':'+room:'none:'+team+':'+name;
+  const n=(seen.get(key)||0)+1;seen.set(key,n);if(n>1)key+='#'+name;
+  return{name,team,role,platform,room,key}})}
+let custom=[];try{custom=JSON.parse(localStorage.getItem('kpl-custom')||'[]')}catch(e){custom=[]}
+function saveCustom(){localStorage.setItem('kpl-custom',JSON.stringify(custom))}
+function allPlayers(){return[...custom,...players]}
 const saved=JSON.parse(localStorage.getItem('kpl-wall')||'[]');
 $('#layout').value=localStorage.getItem('kpl-layout')||'auto';wall.dataset.layout=$('#layout').value;
 $('#layout').onchange=e=>{wall.dataset.layout=e.target.value;localStorage.setItem('kpl-layout',e.target.value)};
 $('#btnFs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+let toastTimer;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3200)}
 function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:t.video.muted,volume:t.video.volume}))))}
-async function load(){
-  players=(await(await fetch('/api/players')).json()).players;renderCards();
-  for(const s of saved){const p=players.find(x=>x.key===s.key);if(p)addTile(p,s)}
-  refreshStatus();setInterval(refreshStatus,180000);
+
+// ---------- custom add: link/room parser (unit-tested, keep markers) ----------
+//__PARSER_START__
+function parseRoomInput(raw,manualPlatform){
+  const text=String(raw||'').trim();
+  if(!text)return{error:'先粘贴直播链接或输入房间号'};
+  const dec=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
+  const cleanRoom=s=>dec(String(s||'')).replace(/[/?#].*$/,'').trim();
+  // "斗鱼 12345" / "虎牙:xxx" style prefix
+  const prefix=text.match(/^(斗鱼|虎牙|抖音|快手|B站|bilibili|小红书)[\s:：]+(.+)$/i);
+  if(prefix&&!/https?:|www\.|\.com/i.test(prefix[2])){
+    const map={'斗鱼':'douyu','虎牙':'huya','抖音':'douyin','快手':'kuaishou','B站':'bilibili','bilibili':'bilibili','小红书':'xiaohongshu'};
+    const room=cleanRoom(prefix[2]);if(room)return{platform:map[prefix[1]]||map[prefix[1].toLowerCase()],room};
+  }
+  const urlMatch=text.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:douyu|huya|douyin|kuaishou|bilibili|xiaohongshu)\.com[^\s]*/i);
+  if(urlMatch){
+    const u=urlMatch[0].replace(/[，。、）)]+$/,'');
+    const host=(u.match(/(douyu|huya|douyin|kuaishou|bilibili|xiaohongshu)\.com/i)||[])[1].toLowerCase();
+    const path=u.slice(u.toLowerCase().indexOf('.com')+4);
+    const seg=path.split(/[/?#]/).filter(Boolean).map(dec);
+    const q=new URLSearchParams((u.split('?')[1]||'').split('#')[0]);
+    if(host==='douyu'){
+      const rid=q.get('rid')||q.get('room_id');
+      const id=rid||seg.find(s=>/^\d+$/.test(s));
+      if(id)return{platform:'douyu',room:id};
+      return{error:'没从这个斗鱼链接里找到房间号，换房间页链接试试'};
+    }
+    if(host==='huya'){
+      const reserved=['g','l','www','m','download','help','i','hy','topic','search','ucenter'];
+      const id=seg.find(s=>/^[A-Za-z0-9_-]+$/.test(s)&&!reserved.includes(s.toLowerCase()));
+      if(id)return{platform:'huya',room:id};
+      return{error:'没从这个虎牙链接里找到房间号'};
+    }
+    if(host==='douyin'){
+      if(/v\.douyin\.com/i.test(u))return{error:'抖音短链接识别不了，请打开直播间后复制 live.douyin.com 的链接，或选抖音填账号/房间号'};
+      const liveId=q.get('live_id')||q.get('room_id');
+      if(liveId)return{platform:'douyin',room:cleanRoom(liveId)};
+      const id=seg.find(s=>!/^(user|video|note|search|discover)$/i.test(s));
+      if(id)return{platform:'douyin',room:id};
+      return{error:'没从这个抖音链接里找到直播间，请用 live.douyin.com 的链接'};
+    }
+    if(host==='kuaishou'){
+      const ui=seg.indexOf('u');const pi=seg.indexOf('profile');
+      const id=(ui>=0&&seg[ui+1])||(pi>=0&&seg[pi+1])||seg.find(s=>!/^(live|u|profile)$/i.test(s));
+      if(id)return{platform:'kuaishou',room:id};
+      return{error:'没从这个快手链接里找到账号'};
+    }
+    if(host==='bilibili'){
+      const id=q.get('room_id')||seg.find(s=>/^\d+$/.test(s));
+      if(id)return{platform:'bilibili',room:id};
+      return{error:'没从这个B站链接里找到直播间号，请用 live.bilibili.com 的链接'};
+    }
+    if(host==='xiaohongshu'){
+      const id=seg[seg.length-1]||'';
+      return{platform:'xiaohongshu',room:id,unresolvable:true};
+    }
+  }
+  // bare room number / account id
+  const room=cleanRoom(text.replace(/\s+/g,''));
+  if(manualPlatform)return{platform:manualPlatform,room,unresolvable:manualPlatform==='xiaohongshu'};
+  return{error:'只填房间号的话，请在下面选一下是哪个平台；或直接粘贴直播链接自动识别',needPlatform:true};
+}
+//__PARSER_END__
+
+$('#btnAdd').onclick=()=>{$('#addPanel').classList.toggle('open');if($('#addPanel').classList.contains('open'))$('#addInput').focus()};
+$('#btnAddClose').onclick=()=>$('#addPanel').classList.remove('open');
+$('#btnAddGo').onclick=addCustom;
+$('#addInput').addEventListener('keydown',e=>{if(e.key==='Enter')addCustom()});
+function addCustom(){
+  const parsed=parseRoomInput($('#addInput').value,$('#addPlat').value);
+  const err=$('#addErr');
+  if(parsed.error){err.textContent=parsed.error;return}
+  err.textContent='';
+  const {platform,room}=parsed;
+  const key='custom:'+platform+':'+room;
+  let entry=custom.find(c=>c.key===key);
+  if(entry){toast('这个直播间已经在「我的添加」里了');}
+  else{
+    const inCatalog=players.find(p=>p.platform===platform&&String(p.room)===String(room));
+    if(inCatalog&&!$('#addName').value.trim()){toast('目录里已经有这个房间：'+inCatalog.name);addTile(inCatalog);window.scrollTo({top:0,behavior:'smooth'});return}
+    entry={name:$('#addName').value.trim()||(PLAT[platform]+' '+room),team:'我的添加',role:'',platform,room,key,custom:true};
+    custom.unshift(entry);saveCustom();renderCards();
+  }
+  $('#addInput').value='';$('#addName').value='';
+  if(platform==='xiaohongshu'){toast('已保存到「我的添加」，但小红书暂时解析不出画面，请去原站观看');return}
+  addTile(entry);window.scrollTo({top:0,behavior:'smooth'});
+}
+function deleteCustom(key){
+  custom=custom.filter(c=>c.key!==key);saveCustom();
+  const t=tiles.get(key);if(t){destroyPlayer(t);t.el.remove();tiles.delete(key);saveWall()}
+  renderCards();toast('已删除');
+}
+
+function load(){
+  // instant render from embedded/cached catalog, no API wait
+  let rows=EMBEDDED;
+  try{const cached=JSON.parse(localStorage.getItem('kpl-players-cache')||'null');if(cached&&cached.length>rows.length)rows=cached}catch(e){}
+  players=toPlayers(rows);renderCards();
+  for(const s of saved){const p=allPlayers().find(x=>x.key===s.key);if(p&&p.platform)addTile(p,s)}
+  // background refresh of catalog (does not block playback)
+  fetch('/api/players').then(r=>r.json()).then(d=>{
+    if(d.players&&d.players.length){players=d.players;
+      try{localStorage.setItem('kpl-players-cache',JSON.stringify(d.players.map(p=>[p.name,p.team,p.role,p.platform,p.room])))}catch(e){}
+      renderCards()}
+  }).catch(()=>{});
+  // status check deferred until after first paint; playback clicks abort it
+  setTimeout(refreshStatus,1500);setInterval(refreshStatus,180000);
 }
 async function refreshStatus(){
-  try{const d=await(await fetch('/api/status')).json();statuses=d.entries||{};
+  if(statusAbort)statusAbort.abort();
+  statusAbort=new AbortController();
+  try{const d=await(await fetch('/api/status',{signal:statusAbort.signal})).json();statuses=d.entries||{};
   const n=Object.values(statuses).filter(s=>s.status==='live').length;
   $('#liveCount').textContent='● '+n+' 人直播中';renderCards();}catch(e){}
 }
 function renderCards(){
   const q=$('#q').value.trim(),pf=$('#pf').value,lo=$('#liveOnly').checked;
-  const match=p=>(!pf||(pf==='none'?!p.platform:p.platform===pf))&&(!q||p.name.includes(q)||p.team.includes(q))&&(!lo||(statuses[p.key]||{}).status==='live');
-  // group by team in directory order; live pinned first within each team
-  const teams=[...new Set(players.map(p=>p.team))];
-  let html='';
+  const filtering=!!(q||pf||lo);
+  const match=p=>(!pf||(pf==='none'?!p.platform:p.platform===pf))&&(!q||p.name.includes(q)||p.team.includes(q)||String(p.room||'').includes(q))&&(!lo||(statuses[p.key]||{}).status==='live');
+  const all=allPlayers();
+  const teams=[...new Set(all.map(p=>p.team))];
+  let html='',shown=0;
   for(const team of teams){
-    const list=players.filter(p=>p.team===team&&match(p))
+    const list=all.filter(p=>p.team===team&&match(p))
       .sort((a,b)=>(((statuses[b.key]||{}).status==='live')-((statuses[a.key]||{}).status==='live')));
     if(!list.length)continue;
-    html+=`<h3 class="team-h">${team}</h3><div class="grid">`+list.map(p=>{const st=(statuses[p.key]||{}).status;
-      if(!p.platform)return `<button class="card unrecorded" data-key="${p.key}"><div class="nm">${p.name}<span class="badge none">暂未收录</span></div><div class="meta">${p.team}</div></button>`;
-      const badge=st==='live'?'<span class="badge live">LIVE</span>':(p.platform==='douyin'?'<span class="badge check">点开查直播</span>':'');
-      const meta=[p.team,p.role,PLAT[p.platform]].filter(Boolean).join(' · ');
-      return `<button class="card" data-key="${p.key}"><div class="nm">${p.name}${badge}</div><div class="meta">${meta}</div></button>`}).join('')+'</div>';
+    if(!filtering&&shown>=renderGroupLimit&&team!=='我的添加')break; // lazy-render later groups
+    shown++;
+    html+=`<h3 class="team-h">${esc(team)}</h3><div class="grid">`+list.map(p=>{const st=(statuses[p.key]||{}).status;
+      if(!p.platform)return `<button class="card unrecorded" data-key="${esc(p.key)}"><div class="nm">${esc(p.name)}<span class="badge none">暂未收录</span></div><div class="meta">${esc(p.team)}</div></button>`;
+      const badge=st==='live'?'<span class="badge live">LIVE</span>':((p.platform==='douyin'||p.custom)?'<span class="badge check">点开查直播</span>':'');
+      const meta=p.custom?[PLAT[p.platform],'房间 '+p.room].join(' · '):[p.team,p.role,PLAT[p.platform]].filter(Boolean).join(' · ');
+      const del=p.custom?`<span class="del" data-del="${esc(p.key)}" title="删除">✕</span>`:'';
+      return `<button class="card" data-key="${esc(p.key)}">${del}<div class="nm">${esc(p.name)}${badge}</div><div class="meta">${esc(meta)}</div></button>`}).join('')+'</div>';
   }
   $('#cards').innerHTML=html||'<div class="empty">没有符合的选手</div>';
-  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const p=players.find(x=>x.key===c.dataset.key);
+  document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{
+    const delEl=e.target.closest('[data-del]');
+    if(delEl){e.stopPropagation();deleteCustom(delEl.dataset.del);return}
+    const p=allPlayers().find(x=>x.key===c.dataset.key);if(!p)return;
     if(!p.platform){alert(p.name+'：暂未收录，暂无直播间信息');return}
+    if(p.platform==='xiaohongshu'){alert(p.name+'：小红书暂时解析不出画面，请去原站观看');return}
     addTile(p);window.scrollTo({top:0,behavior:'smooth'})});
 }
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&renderGroupLimit<99){renderGroupLimit+=4;renderCards()}},{rootMargin:'600px'}).observe($('#moreSentinel'));
 ['q','pf','liveOnly'].forEach(id=>$('#'+id).addEventListener('input',renderCards));
 $('#btnRefresh').onclick=()=>{refreshStatus();tiles.forEach(t=>playTile(t,true))};
 $('#btnAllSound').onclick=()=>tiles.forEach(t=>{t.video.muted=false;if(t.video.volume===0)t.video.volume=.6;t.video.play().catch(()=>{});syncBar(t)});
@@ -92,11 +245,12 @@ $('#btnAllSound').onclick=()=>tiles.forEach(t=>{t.video.muted=false;if(t.video.v
 function addTile(p,opts={}){
   if(tiles.has(p.key)){tiles.get(p.key).el.scrollIntoView({behavior:'smooth'});return}
   if(tiles.size>=9){alert('最多同时放 9 路');return}
+  if(statusAbort)statusAbort.abort(); // playback resolve gets priority over status sweep
   $('#wallEmpty')&&$('#wallEmpty').remove();
   const el=document.createElement('div');el.className='tile';
   el.innerHTML=`<video playsinline webkit-playsinline muted></video><div class="msg">解析中…</div>
-  <div class="bar"><span class="nm">${p.name}</span><span class="badge">${PLAT[p.platform]}</span>
-  <span class="tm">${[p.team,p.role].filter(Boolean).join(' · ')}</span>
+  <div class="bar"><span class="nm">${esc(p.name)}</span><span class="badge">${PLAT[p.platform]||''}</span>
+  <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
   <button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null};
@@ -107,9 +261,8 @@ function addTile(p,opts={}){
   t.video.addEventListener('playing',()=>{t.msg.textContent='';t.retries=0});
   t.video.addEventListener('waiting',()=>{if(!t.video.paused)t.msg.textContent='缓冲中…'});
   tiles.set(p.key,t);syncBar(t);saveWall();
-  // stagger startup to avoid multi-stream thundering herd
+  if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('多路播放已自动用最流畅画质，防卡顿')}
   setTimeout(()=>playTile(t),tiles.size*350);
-  // off-screen: muted tiles pause to save decode; unmuted keep playing (sound continues)
   new IntersectionObserver(es=>es.forEach(e=>{
     if(!e.isIntersecting&&t.video.muted&&!t.video.paused){t.suspended=true;t.video.pause()}
     else if(e.isIntersecting&&t.suspended){t.suspended=false;t.video.play().catch(()=>{})}
@@ -117,39 +270,58 @@ function addTile(p,opts={}){
 }
 function syncBar(t){t.el.querySelector('.snd').textContent=t.video.muted?'开声':'静音'}
 function destroyPlayer(t){clearTimeout(t.stallTimer);if(t.player){try{t.player.destroy()}catch(e){}t.player=null}t.video.removeAttribute('src');t.video.load()}
+// Player libs loaded lazily (only the one needed), China CDN first with fallbacks —
+// keeps first paint light and avoids a slow/blocked CDN stalling the page in mainland.
+const LIBS={flv:[['flvjs','https://cdn.bootcdn.net/ajax/libs/flv.js/1.6.2/flv.min.js'],['flvjs','https://cdn.jsdelivr.net/npm/flv.js@1.6.2/dist/flv.min.js']],
+hls:[['Hls','https://cdn.bootcdn.net/ajax/libs/hls.js/1.5.13/hls.min.js'],['Hls','https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js']]};
+const libLoading={};
+function loadLib(kind){
+  if(libLoading[kind])return libLoading[kind];
+  libLoading[kind]=(async()=>{for(const[global,src]of LIBS[kind]){
+    if(window[global])return true;
+    try{await new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});if(window[global])return true}catch(e){}
+  }return false})();
+  return libLoading[kind];
+}
 async function playTile(t,force){
-  t.msg.textContent='解析中…';
+  t.msg.textContent='解析中…';const t0=Date.now();
   try{
     const r=await fetch(`/api/resolve?platform=${t.p.platform}&room=${encodeURIComponent(t.p.room)}`);
     const d=await r.json();
     if(!d.live||!d.streams||!d.streams.length){t.msg.textContent=d.message||'未开播';return}
-    t.streams=d.streams;t.idx=0;attach(t);
+    t.streams=d.streams;t.idx=0;t.resolveMs=Date.now()-t0;attach(t);
   }catch(e){t.msg.textContent='解析失败，点重连再试'}
 }
-function attach(t){
+async function attach(t){
   destroyPlayer(t);
   const s=t.streams[t.idx];if(!s){reResolve(t);return}
-  t.msg.textContent='加载中…（'+s.label+'）';
+  t.msg.textContent='加载中…（'+s.label+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
   const v=t.video;let started=false;
   const onFail=()=>{if(started)return;started=true;nextLine(t)};
   v.onplaying=()=>{started=true;t.msg.textContent='';t.retries=0};
-  // stall watchdog: no frames in 12s -> next line (same/lighter tier only, list is pre-sorted lightest)
   clearTimeout(t.stallTimer);t.stallTimer=setTimeout(()=>{if(v.readyState<3||v.paused&&!t.suspended)nextLine(t)},12000);
   const tryPlay=()=>{v.play().catch(()=>{if(!v.muted){v.muted=true;syncBar(t);v.play().catch(onFail)}else onFail()})};
+  const multi=tiles.size>=3;
   if(s.type==='hls'&&(isIOS&&v.canPlayType('application/vnd.apple.mpegurl'))){v.src=s.url;tryPlay()}
-  else if(s.type==='hls'&&window.Hls&&Hls.isSupported()){
-    t.player=new Hls({maxBufferLength:12,backBufferLength:0});t.player.loadSource(s.url);t.player.attachMedia(v);
-    t.player.on(Hls.Events.MANIFEST_PARSED,tryPlay);
-    t.player.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)onFail()});
-  }else if(s.type==='flv'&&window.flvjs&&flvjs.isSupported()){
-    t.player=flvjs.createPlayer({type:'flv',url:s.url,isLive:true},{enableStashBuffer:true,stashInitialSize:128,autoCleanupSourceBuffer:true});
-    t.player.attachMediaElement(v);t.player.load();
-    t.player.on(flvjs.Events.ERROR,onFail);tryPlay();
+  else if(s.type==='hls'){
+    if(await loadLib('hls')&&Hls.isSupported()){
+      t.player=new Hls({maxBufferLength:multi?24:12,maxMaxBufferLength:multi?48:24,backBufferLength:0});t.player.loadSource(s.url);t.player.attachMedia(v);
+      t.player.on(Hls.Events.MANIFEST_PARSED,tryPlay);
+      t.player.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)onFail()});
+    }else{v.src=s.url;tryPlay()}
+  }else if(s.type==='flv'){
+    if(await loadLib('flv')&&flvjs.isSupported()){
+      t.player=flvjs.createPlayer({type:'flv',url:s.url,isLive:true},{enableStashBuffer:true,stashInitialSize:multi?512:128,autoCleanupSourceBuffer:true});
+      t.player.attachMediaElement(v);t.player.load();
+      t.player.on(flvjs.Events.ERROR,onFail);tryPlay();
+    }else onFail();
   }else{v.src=s.url;tryPlay()}
   v.onerror=onFail;
 }
 function nextLine(t){
-  t.idx++;
+  // multi-stream: failover only within lightest tier, never jump to heavier quality
+  const first=t.streams[0];
+  do{t.idx++}while(tiles.size>=3&&t.idx<t.streams.length&&first&&t.streams[t.idx].bitrate>Math.max(first.bitrate*1.2,first.bitrate+100));
   if(t.idx<t.streams.length){t.msg.textContent='这条线不通，换线中…';attach(t)}
   else reResolve(t);
 }
