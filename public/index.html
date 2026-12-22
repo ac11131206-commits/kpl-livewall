@@ -54,7 +54,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 01:15</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 01:30</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
@@ -86,7 +86,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-23 01:15';
+const APP_VERSION='v12-23 01:30';
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMMS=!!window.ManagedMediaSource;
 const hasClassicMSE=!!window.MediaSource;
@@ -132,7 +132,7 @@ $('#quality').onchange=e=>{globalQuality=parseInt(e.target.value,10);localStorag
   toast('清晰度已切换为'+QLABEL[globalQuality]+(globalQuality===0?'（最低，最流畅）':''))};
 $('#btnFs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 let toastTimer;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3200)}
-function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:!t.wantSound,volume:t.video.volume,quality:t.quality}))))}
+function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:!t.wantSound,volume:(t.waActive?(t.waVol??.6):t.video.volume),quality:t.quality}))))}
 
 // ---------- custom add: link/room parser (unit-tested, keep markers) ----------
 //__PARSER_START__
@@ -407,19 +407,65 @@ function routeWebAudio(t){
   try{
     if(!t.waSrc){ // createMediaElementSource: once per element, ever. Cache it.
       t.waSrc=ctx.createMediaElementSource(v);
+      t.waAnalyser=ctx.createAnalyser();t.waAnalyser.fftSize=512;
       t.waGain=ctx.createGain();
-      t.waSrc.connect(t.waGain);t.waGain.connect(ctx.destination);
+      t.waSrc.connect(t.waAnalyser);t.waAnalyser.connect(t.waGain);t.waGain.connect(ctx.destination);
     }
-    t.waGain.gain.value=t.wantSound?(v.volume||.6):0;
-    t.waActive=true;t.waFailed=false;
+    // Desired loudness lives in gain, NOT element volume (see below).
+    if(!(t.waVol>0))t.waVol=v.volume>0?v.volume:.6;
+    t.waGain.gain.value=t.wantSound?t.waVol:0;
+    t.waActive=true;if(!t.waVolZeroFailed)t.waFailed=false;
     v.muted=false; // tap needs PCM; gain controls audibility
+    // v01:30: element still unmuted+volume>0 -> iOS arbitrated anyway
+    // (left plays seconds, right plays seconds, alternating pauses).
+    // Set element volume=0 (muted stays false) so iOS may not treat it
+    // as audible; gain carries loudness. Risk: if WebKit applies volume
+    // BEFORE the tap, graph goes silent -> analyser RMS watchdog below
+    // detects 3s of silence while playing and restores element volume.
+    if(!t.waVolZeroFailed){v.volume=0;t.waZeroSince=Date.now()}
+    else v.volume=t.waVol;
     return true;
   }catch(e){t.waActive=false;t.waFailed=true;t.lastError='webaudio '+(e&&e.message||e);return false}
+}
+function waRms(t){
+  if(!t.waAnalyser)return null;
+  try{const buf=new Float32Array(t.waAnalyser.fftSize);
+    t.waAnalyser.getFloatTimeDomainData(buf);
+    let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+    return Math.sqrt(sum/buf.length)}catch(e){return null}
+}
+// ---- global auto-resume arbitration (v01:30) ----
+// Watchdog resuming tile B made iOS pause tile A, resuming A paused B:
+// ping-pong, each side plays a few seconds. Rules: only ONE tile
+// auto-resumed per 10s globally; if a resume causes the OTHER tile a
+// system pause within 3s, surrender the WebAudio tile (picture keeps
+// playing muted, first tile stays stable) instead of fighting forever.
+let lastGlobalResumeAt=0,lastResumeTile=null,lastResumeAt=0;
+function tryAutoResume(t,now){
+  if(t.waGiveUp)return false;
+  if(now-lastGlobalResumeAt<10000)return false;
+  lastGlobalResumeAt=now;lastResumeTile=t;lastResumeAt=now;
+  t.lastAutoResumeAt=now;t.resumeCount=(t.resumeCount||0)+1;
+  t.video.play().catch(()=>{});
+  return true;
+}
+function surrenderWaTile(t){
+  if(t.waGiveUp)return;
+  t.waGiveUp=true;t.wantSound=false;
+  if(t.waGain)t.waGain.gain.value=0;
+  t.waActive=false;t.systemPauses=[];t.resumeTries=0;
+  t.video.muted=true; // picture continues, muted; no more arbitration
+  t.protoNote='两路开声被iOS轮流暂停，这一路先静音播画面';
+  setMsg(t,'系统不让两路同时出声，这一路先静音，点开声可重试');
+  toast(t.p.name+' 系统不让两路同时出声，先静音播画面');
+  syncBar(t);saveWallSoon();
+  t.video.play().catch(()=>{});
 }
 function setSound(t,on){
   const v=t.video;
   if(on){
-    if(v.volume===0)v.volume=.6;
+    t.waGiveUp=false;
+    if(v.volume===0&&!t.waSrc)v.volume=.6;
     const beyondFirst=otherUnmuted(t);
     t.wantSound=true;t.unmuteCount=(t.unmuteCount||0)+1;
     // Tile already tapped into WebAudio once: its audio ONLY flows via
@@ -441,6 +487,7 @@ function setSound(t,on){
     t.wantSound=false;
     if(t.waGain)t.waGain.gain.value=0;
     t.waActive=false;
+    if(v.volume===0)v.volume=t.waVol||.6;
     t.preferFlv=false;t.useHlsJs=false;
     v.muted=true;
   }
@@ -476,7 +523,7 @@ function addTile(p,opts={}){
   el.querySelector('.snd').onclick=()=>setSound(t,!t.wantSound);
   // Tap a system-paused tile to resume it (see watchdog anti-fight below).
   t.video.addEventListener('click',()=>{if(t.video.paused&&!t.dead){t.systemPauses=[];
-    t.resumeTries=0;
+    t.resumeTries=0;t.waGiveUp=false;
     if(isIOS&&t.wantSound&&otherUnmuted(t)&&routeWebAudio(t)){resumeTile(t);return}
     resumeTile(t)}});
   // Track pauses we did not cause: iOS may pause one unmuted element when
@@ -485,7 +532,14 @@ function addTile(p,opts={}){
     if(t.started&&!t.suspended&&!t.dead){
     t.pauseCount=(t.pauseCount||0)+1;
     t.systemPauses=(t.systemPauses||[]).filter(x=>Date.now()-x<30000);
-    t.systemPauses.push(Date.now());}});
+    t.systemPauses.push(Date.now());
+    // Resume ping-pong: another tile was auto-resumed <3s ago and now
+    // THIS tile got system-paused -> iOS is arbitrating between them.
+    // Surrender the WebAudio tile (muted picture) and stop the loop.
+    if(lastResumeTile&&lastResumeTile!==t&&Date.now()-lastResumeAt<3000){
+      const wa=[...tiles.values()].find(o=>o.waActive&&o.wantSound);
+      if(wa)surrenderWaTile(wa);
+    }}});
   el.querySelector('.q').onclick=()=>{ // cycle 流畅→高清→超清→原画 for this tile only
     t.quality=(t.quality+1)%4;syncQualityBtn(t);saveWall();
     toast(p.name+' 清晰度：'+QLABEL[t.quality]);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
@@ -558,7 +612,7 @@ async function copyDiag(t){
     '协议: '+(isNativeHLS(t)?'原生HLS':isHlsJsTile(t)?'HLS.js(MMS)':(s.type||'?'))+(t.waActive?'+WebAudio':'')+' 切换记录: '+(t.protoNote||'无')+'（共'+(t.protoSwitches||[]).length+'次）',
     '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
     'MSE: classic='+hasClassicMSE+' MMS='+hasMMS+' disableRemotePlayback='+v.disableRemotePlayback+' hlsSupported='+(window.Hls?Hls.isSupported():'lib未加载')+' mpegtsSupported='+(window.mpegts?mpegts.isSupported():'lib未加载'),
-    'WebAudio: active='+!!t.waActive+' ctx='+(waCtx?waCtx.state:'未创建')+' gain='+(t.waGain?t.waGain.gain.value:'-')+' crossOrigin='+(v.crossOrigin||'无')+' failed='+!!t.waFailed,
+    'WebAudio: active='+!!t.waActive+' ctx='+(waCtx?waCtx.state:'未创建')+' gain='+(t.waGain?t.waGain.gain.value:'-')+' elemVolume='+v.volume+' rms='+(t.waRms!=null?t.waRms.toFixed(4):'-')+' volZeroFailed='+!!t.waVolZeroFailed+' giveUp='+!!t.waGiveUp+' resumes='+(t.resumeCount||0)+' crossOrigin='+(v.crossOrigin||'无')+' failed='+!!t.waFailed,
     '最近错误: '+(t.lastError||'无'),
     'UA: '+navigator.userAgent].join('\n');
   try{await navigator.clipboard.writeText(lines);toast('诊断已复制，粘贴发给 Muse 就行')}
@@ -651,6 +705,7 @@ async function attach(t){
   try{v.disableRemotePlayback=true}catch(e){} v.preload='auto';
   if(isIOS&&t.wantSound&&otherUnmuted(t)&&!t.waActive)routeWebAudio(t);
   if(t.waSrc||t.waActive)v.crossOrigin='anonymous'; // before src attach, else WebAudio tap is tainted
+  if(t.waActive&&!t.waVolZeroFailed)v.volume=0;
   let errorHandled=false;
   const onFatal=why=>{
     if(gen!==t.gen||errorHandled)return;
@@ -672,7 +727,7 @@ async function attach(t){
     if(!t.stableSince)t.stableSince=Date.now();markLine(t,s,true);
     // Restore sound after a muted-autoplay fallback (e.g. protocol switch):
     // Edward already asked for sound on this tile, don't silently lose it.
-    if(t.wantSound&&v.muted){v.muted=false;if(t.waGain)t.waGain.gain.value=v.volume||.6;if(waCtx&&waCtx.state==='suspended')waCtx.resume().catch(()=>{});syncBar(t)}};
+    if(t.wantSound&&v.muted){v.muted=false;if(t.waActive&&!t.waVolZeroFailed)v.volume=0;if(t.waGain)t.waGain.gain.value=t.waVol||.6;if(waCtx&&waCtx.state==='suspended')waCtx.resume().catch(()=>{});syncBar(t)}};
   // Autoplay rejection is NOT a line failure: mute-fallback, then wait for canplay.
   const tryPlay=()=>{if(gen!==t.gen)return;v.play().catch(()=>{
     if(!v.muted){v.muted=true;syncBar(t);v.play().catch(()=>{})}
@@ -784,6 +839,21 @@ setInterval(()=>{
         t.lastDropped=dropped;t.lastTotal=total;
       }
     }
+    // WebAudio volume=0 tap check: if graph is silent 3s while picture
+    // plays (WebKit applied element volume before the tap), restore
+    // element volume and mark the volume=0 route failed in diag.
+    if(t.waActive&&t.wantSound&&!v.paused&&t.started){
+      const rms=waRms(t);if(rms!=null)t.waRms=rms;
+      if(v.volume===0&&!t.waVolZeroFailed&&waCtx&&waCtx.state==='running'&&v.readyState>=3){
+        if(rms!=null&&rms>0.0005){t.waZeroSince=null;t.waVolZeroOk=true}
+        else if(t.waZeroSince&&now-t.waZeroSince>3000&&now-t.lastProgressAt<2000){
+          t.waVolZeroFailed=true;t.waFailed=true;
+          v.volume=t.waVol||.6;
+          t.lastError='webaudio volume=0 tap silent (rms '+(rms!=null?rms.toFixed(4):'?')+'), restored element volume';
+          t.protoNote='WebAudio音量0路线无声，已恢复元素音量';
+        }
+      }
+    }
     const be=bufferEnd(v);
     if(be>t.lastBufferEnd+0.1){t.lastBufferEnd=be;t.lastBufferAt=now}
     // Force-clear: not paused + data ready + buffered ahead = picture is
@@ -806,23 +876,25 @@ setInterval(()=>{
       // Self-heal, threshold = ONE system pause: native-HLS tile paused in
       // a multi-tile wall -> switch to FLV variant (same tier) and resume
       // with sound, no tap needed, no waiting for a 2nd pause.
-      if(sp.length>=1&&isIOS&&t.wantSound&&otherUnmuted(t)&&!t.waActive&&routeWebAudio(t)){v.play().catch(()=>{});continue}
+      if(sp.length>=1&&isIOS&&t.wantSound&&otherUnmuted(t)&&!t.waActive&&routeWebAudio(t)){tryAutoResume(t,now);continue}
       const curS=curStream(t);
       if(t.waActive||(curS&&(curS.type==='flv'||isHlsJsTile(t)))){
         // MMS (FLV or hls.js) is not part of native audio arbitration, so a system
         // pause here should yield to play(): retry spaced, up to 8 times
         // (~20s), instead of giving up. resumeTries resets on progress.
-        if((t.resumeTries||0)<8&&now-(t.lastAutoResumeAt||0)>2500){
-          t.lastAutoResumeAt=now;t.resumeTries=(t.resumeTries||0)+1;
+        if(t.waGiveUp){/* surrendered: muted picture, never auto-resume */}
+        else if((t.resumeTries||0)<8&&now-(t.lastAutoResumeAt||0)>2500){
+          // Global arbitration: one auto-resume per 10s across ALL
+          // tiles, else resuming B pauses A and vice versa (ping-pong).
           // play() ONLY: player.load() re-downloads from a stale point
           // and replays already-seen seconds （重复播放）.
-          v.play().catch(()=>{});
+          if(tryAutoResume(t,now))t.resumeTries=(t.resumeTries||0)+1;
         }else if((t.resumeTries||0)>=8&&t.msg.textContent==='')
           setMsg(t,'系统暂停了这一路，点画面继续');
         continue}
       // Native HLS with no FLV variant (or single tile): anti-fight backoff.
       if(sp.length>=2){if(t.msg.textContent==='')setMsg(t,'系统暂停了这一路，点画面继续')}
-      else if(now-(t.lastAutoResumeAt||0)>5000){t.lastAutoResumeAt=now;v.play().catch(()=>{})}
+      else if(now-(t.lastAutoResumeAt||0)>5000){tryAutoResume(t,now)}
       continue}
     // gentle live-edge chase (native HLS / HLS.js; mpegts chases internally)
     const isFlv=t.streams[t.idx]&&t.streams[t.idx].type==='flv';
