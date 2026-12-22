@@ -1,11 +1,1 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["hkg1"],
-  "functions": {
-    "api/status.js": { "maxDuration": 30 },
-    "api/resolve.js": { "maxDuration": 30 }
-  },
-  "headers": [
-    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=86400" }] }
-  ]
-}
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/resolve.js":{"maxDuration":30},"api/status.js":{"maxDuration":30}},"headers":[{"headers":[{"key":"Cache-Control","value":"public, s-maxage=300, stale-while-revalidate=86400"}],"source":"/"},{"headers":[{"key":"Cache-Control","value":"public, max-age=86400, stale-while-revalidate=604800"}],"source":"/vendor/(.*)"}],"regions":["hkg1"]}

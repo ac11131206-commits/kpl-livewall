@@ -26,8 +26,8 @@ button:active{background:#2a3850}
 .tile .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c8d4e6;font-size:14px;pointer-events:none;text-shadow:0 1px 4px #000;padding:12px;text-align:center}
 #dir{padding:8px 12px 40px}h2{font-size:16px;margin:14px 0 8px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.card{background:#141b27;border:1px solid #222b3a;border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%;position:relative}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;content-visibility:auto;contain-intrinsic-size:auto 400px}
+.card{content-visibility:auto;contain-intrinsic-size:auto 64px;background:#141b27;border:1px solid #222b3a;border-radius:10px;padding:10px;cursor:pointer;text-align:left;width:100%;position:relative}
 .card .nm{font-weight:600;font-size:15px}.card .meta{color:#93a4bb;font-size:12px;margin-top:3px;word-break:break-all}
 .badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#2c3a50;margin-left:6px;vertical-align:1px}
 .badge.live{background:#d92d20;color:#fff}.badge.check{background:#7a5b00;color:#ffe9a8}
@@ -228,14 +228,29 @@ function load(){
       renderCards()}
   }).catch(()=>{});
   // status check deferred until after first paint; playback clicks abort it
-  setTimeout(refreshStatus,1500);setInterval(refreshStatus,180000);
+  setTimeout(()=>refreshStatus(true),1500);
+  // Status sweep must never compete with playback: while any tile is up it
+  // runs at most every 5 min, and never while the page is hidden.
+  setInterval(()=>refreshStatus(false),60000);
 }
-async function refreshStatus(){
+let lastStatusAt=0;
+async function refreshStatus(force){
+  const now=Date.now();
+  if(!force){
+    if(document.hidden)return;
+    const playing=[...tiles.values()].some(t=>!t.dead);
+    if(now-lastStatusAt<(playing?300000:180000))return;
+  }
+  lastStatusAt=now;
   if(statusAbort)statusAbort.abort();
   statusAbort=new AbortController();
   try{const d=await(await fetch('/api/status',{signal:statusAbort.signal})).json();statuses=d.entries||{};
   const n=Object.values(statuses).filter(s=>s.status==='live').length;
-  $('#liveCount').textContent='● '+n+' 人直播中';renderCards();}catch(e){}
+  $('#liveCount').textContent='● '+n+' 人直播中';
+  // While tiles are playing, update badges in place only: rebuilding the
+  // 167-card directory DOM mid-playback causes visible stutter on iPhone.
+  if([...tiles.values()].some(t=>!t.dead)&&!$('#liveOnly').checked)updateBadges();
+  else renderCards();}catch(e){}
 }
 function renderCards(){
   const q=$('#q').value.trim(),pf=$('#pf').value,lo=$('#liveOnly').checked;
@@ -258,17 +273,32 @@ function renderCards(){
       return `<button class="card" data-key="${esc(p.key)}">${del}<div class="nm">${esc(p.name)}${badge}</div><div class="meta">${esc(meta)}</div></button>`}).join('')+'</div>';
   }
   $('#cards').innerHTML=html||'<div class="empty">没有符合的选手</div>';
-  document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{
-    const delEl=e.target.closest('[data-del]');
-    if(delEl){e.stopPropagation();deleteCustom(delEl.dataset.del);return}
-    const p=allPlayers().find(x=>x.key===c.dataset.key);if(!p)return;
-    if(!p.platform){alert(p.name+'：暂未收录，暂无直播间信息');return}
-    if(p.platform==='xiaohongshu'){alert(p.name+'：小红书暂时解析不出画面，请去原站观看');return}
-    addTile(p);window.scrollTo({top:0,behavior:'smooth'})});
 }
+function updateBadges(){
+  document.querySelectorAll('#cards .card[data-key]').forEach(c=>{
+    const p=allPlayers().find(x=>x.key===c.dataset.key);if(!p||!p.platform)return;
+    const live=(statuses[p.key]||{}).status==='live';
+    let b=c.querySelector('.badge.live,.badge.check');
+    if(live&&!(b&&b.classList.contains('live'))){
+      if(!b){b=document.createElement('span');c.querySelector('.nm').appendChild(b)}
+      b.className='badge live';b.textContent='LIVE';
+    }else if(!live&&b&&b.classList.contains('live')){
+      if(p.platform==='douyin'||p.custom){b.className='badge check';b.textContent='点开查直播'}
+      else b.remove();
+    }
+  });
+}
+$('#cards').addEventListener('click',e=>{
+  const delEl=e.target.closest('[data-del]');
+  if(delEl){e.stopPropagation();deleteCustom(delEl.dataset.del);return}
+  const c=e.target.closest('.card[data-key]');if(!c)return;
+  const p=allPlayers().find(x=>x.key===c.dataset.key);if(!p)return;
+  if(!p.platform){alert(p.name+'：暂未收录，暂无直播间信息');return}
+  if(p.platform==='xiaohongshu'){alert(p.name+'：小红书暂时解析不出画面，请去原站观看');return}
+  addTile(p);window.scrollTo({top:0,behavior:'smooth'})});
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&renderGroupLimit<99){renderGroupLimit+=4;renderCards()}},{rootMargin:'600px'}).observe($('#moreSentinel'));
 ['q','pf','liveOnly'].forEach(id=>$('#'+id).addEventListener('input',renderCards));
-$('#btnRefresh').onclick=()=>{refreshStatus();tiles.forEach(t=>{t.retries=0;t.dead=false;playTile(t,true)})};
+$('#btnRefresh').onclick=()=>{refreshStatus(true);tiles.forEach(t=>{t.retries=0;t.dead=false;playTile(t,true)})};
 $('#btnAllSound').onclick=()=>tiles.forEach(t=>{t.video.muted=false;if(t.video.volume===0)t.video.volume=.6;t.video.play().catch(()=>{});syncBar(t)});
 
 function addTile(p,opts={}){
@@ -282,7 +312,7 @@ function addTile(p,opts={}){
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
   <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
-  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
+  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
   t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
   el.querySelector('.snd').onclick=()=>{t.video.muted=!t.video.muted;if(!t.video.muted){t.video.play().catch(()=>{})}syncBar(t);saveWall()};
   el.querySelector('.q').onclick=()=>{ // cycle 流畅→高清→超清→原画 for this tile only
@@ -291,19 +321,29 @@ function addTile(p,opts={}){
   el.querySelector('.re').onclick=()=>{t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.rm').onclick=()=>{destroyPlayer(t);el.remove();tiles.delete(p.key);saveWall()};
   t.video.addEventListener('playing',()=>{t.msg.textContent='';t.started=true;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now()});
-  t.video.addEventListener('waiting',()=>{if(!t.video.paused)t.msg.textContent='缓冲中…'});
+  t.video.addEventListener('waiting',()=>{if(t.video.paused||t.suspended||!t.started)return;
+    t.msg.textContent='缓冲中…';noteBuffering(t)});
   tiles.set(p.key,t);syncBar(t);syncQualityBtn(t);saveWall();
   if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('默认已是最低清晰度（流畅），多路播放更稳；可在顶部改清晰度')}
   setTimeout(()=>playTile(t),tiles.size*350);
   new IntersectionObserver(es=>es.forEach(e=>{
-    if(!e.isIntersecting&&t.video.muted&&!t.video.paused){t.suspended=true;t.video.pause()}
-    else if(e.isIntersecting&&t.suspended){t.suspended=false;t.video.play().catch(()=>{})}
+    if(!e.isIntersecting&&t.video.muted&&!t.suspended){
+      t.suspended=true;
+      try{if(t.player&&t.player.unload)t.player.unload(); // mpegts: stop FLV download
+        else if(t.player&&t.player.stopLoad)t.player.stopLoad();}catch(err){}
+      t.video.pause();
+    }else if(e.isIntersecting&&t.suspended){
+      t.suspended=false;t.lastProgressAt=Date.now();t.lastBufferAt=Date.now();
+      try{if(t.player&&t.player.load&&t.player.attachMediaElement){t.player.load()}
+        else if(t.player&&t.player.startLoad)t.player.startLoad(-1);}catch(err){}
+      t.video.play().catch(()=>{});
+    }
   }),{threshold:.05}).observe(el);
 }
 function syncBar(t){t.el.querySelector('.snd').textContent=t.video.muted?'开声':'静音'}
 function syncQualityBtn(t){const b=t.el.querySelector('.q');if(!b)return;
   b.textContent=(t.actualTier!=null&&t.actualTier!==t.quality)?QLABEL[t.actualTier]+'·仅此档':QLABEL[t.quality]}
-function destroyPlayer(t){clearTimeout(t.stallTimer);clearInterval(t.watchdog);t.gen++;if(t.player){try{t.player.destroy()}catch(e){}t.player=null}t.video.onerror=null;t.video.removeAttribute('src');t.video.load()}
+function destroyPlayer(t){clearTimeout(t.stallTimer);t.watchdog=null;t.gen++;t.video.playbackRate=1;if(t.player){try{t.player.destroy()}catch(e){}t.player=null}t.video.onerror=null;t.video.removeAttribute('src');t.video.load()}
 // ---- line health memory: start on last-good line, skip recently-failed lines ----
 function lineHealth(){try{return JSON.parse(localStorage.getItem('kpl-line-health')||'{}')}catch(e){return{}}}
 function saveLineHealth(h){try{localStorage.setItem('kpl-line-health',JSON.stringify(h))}catch(e){}}
@@ -339,9 +379,15 @@ async function playTile(t,force){
     const d=await r.json();
     if(gen!==t.gen)return;
     if(!d.live||!d.streams||!d.streams.length){t.msg.textContent=d.message||'未开播';return}
+    t.allStreams=d.streams;preconnectStreams(d.streams);
     t.streams=orderStreams(t,d.streams);t.idx=0;t.resolveMs=Date.now()-t0;attach(t);
   }catch(e){if(gen===t.gen)reResolve(t)}
 }
+const preconnected=new Set();
+function preconnectStreams(streams){for(const s of streams){try{const o=new URL(s.url).origin;
+  if(preconnected.has(o))continue;preconnected.add(o);
+  const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';
+  document.head.appendChild(l)}catch(e){}}}
 function bufferEnd(v){try{return v.buffered.length?v.buffered.end(v.buffered.length-1):0}catch(e){return 0}}
 async function attach(t){
   destroyPlayer(t);const gen=t.gen;
@@ -351,7 +397,7 @@ async function attach(t){
   const proto=s.type==='hls'?(isIOS?'原生HLS':'HLS'):'FLV';
   t.actualTier=s.tier??t.actualTier;syncQualityBtn(t);
   t.msg.textContent='加载中…（'+proto+'·'+s.label+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'M':'')+(s.onlyTier?'·仅此档':'')+(t.resolveMs?'，解析'+(t.resolveMs/1000).toFixed(1)+'秒':'')+'）';
-  const v=t.video;const multi=tiles.size>=3;
+  const v=t.video;const multi=tiles.size>=2;
   let errorHandled=false;
   const onFatal=why=>{
     if(gen!==t.gen||errorHandled)return;
@@ -376,7 +422,7 @@ async function attach(t){
   else if(s.type==='hls'){
     if(await loadLib('hls')&&Hls.isSupported()){
       if(gen!==t.gen)return;
-      t.player=new Hls({maxBufferLength:multi?30:18,maxMaxBufferLength:60,backBufferLength:0,
+      t.player=new Hls({maxBufferLength:multi?24:18,maxMaxBufferLength:60,backBufferLength:0,maxBufferSize:multi?30*1000*1000:60*1000*1000,
         liveSyncDuration:multi?10:6,liveMaxLatencyDuration:multi?30:18,
         fragLoadingMaxRetry:6,manifestLoadingMaxRetry:4,levelLoadingMaxRetry:6,
         fragLoadingRetryDelay:1000,manifestLoadingRetryDelay:1000});
@@ -390,53 +436,83 @@ async function attach(t){
     if(!hasMSE){ // iOS <17.1: FLV can never play here; don't loop reconnecting
       const hasHls=t.streams.some(x=>x.type==='hls');
       if(hasHls){onFatal('ios-no-mse');return}
-      t.dead=true;clearInterval(t.watchdog);
+      t.dead=true;t.watchdog=null;
       t.msg.textContent='此平台只有FLV流，iPhone需升级iOS 17.1以上才能播，或点重连/去原站看';
       return;
     }
     if(await loadLib('flv')&&window.mpegts&&mpegts.isSupported()){
       if(gen!==t.gen)return;
       t.player=mpegts.createPlayer({type:'flv',url:s.url,isLive:true,hasAudio:true,hasVideo:true},
-        {enableStashBuffer:true,stashInitialSize:multi?512:256,lazyLoad:false,
+        {enableStashBuffer:true,stashInitialSize:(multi?512:768)*1024,lazyLoad:false,
          autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:30,autoCleanupMinBackwardDuration:15,
-         fixAudioTimestampGap:true,enableWorker:false});
+         fixAudioTimestampGap:true,enableWorker:!t.workerRetry,
+         liveBufferLatencyChasing:true,liveBufferLatencyMaxLatency:10,liveBufferLatencyMinRemain:2.5});
       t.player.attachMediaElement(v);t.player.load();
-      t.player.on(mpegts.Events.ERROR,(type,detail)=>onFatal('flv:'+type+'/'+detail));
+      t.player.on(mpegts.Events.ERROR,(type,detail)=>{
+        if(!t.started&&!t.workerRetry&&gen===t.gen){t.workerRetry=true;attach(t);return}
+        onFatal('flv:'+type+'/'+detail)});
       tryPlay();
     }else onFatal('播放器库加载失败');
   }else{v.src=s.url;tryPlay()}
   v.onerror=()=>onFatal('video-error');
 }
-// Progress watchdog: tolerate jitter. Brief stall = 缓冲中 + in-place recovery
-// (resume / skip to live edge). Failover only on sustained no-progress.
-function startWatchdog(t,gen,s,onFatal){
-  clearInterval(t.watchdog);
-  t.watchdog=setInterval(()=>{
-    if(gen!==t.gen||t.dead)return;
-    const v=t.video,now=Date.now();
-    if(t.suspended||document.hidden)return;
+// Progress watchdog: ONE shared 1s interval for all tiles (per-tile timers
+// + DOM writes were competing with decode). Tolerate jitter: brief stall =
+// 缓冲中 + gentle recovery. In-place seeks are rate-limited (>=20s apart,
+// only with >4s buffered ahead) so recovery itself can't cause a seek loop;
+// falling behind the live edge is fixed with playbackRate, not jumps.
+function startWatchdog(t,gen,s,onFatal){t.watchdog={gen,s,onFatal}}
+setInterval(()=>{
+  const now=Date.now();
+  if(document.hidden)return;
+  for(const t of tiles.values()){
+    const w=t.watchdog;if(!w||w.gen!==t.gen||t.dead||t.suspended)continue;
+    const v=t.video;
     if(v.currentTime>t.lastTime+0.05){t.lastTime=v.currentTime;t.lastProgressAt=now;
       if(t.started&&t.stableSince&&now-t.stableSince>30000){t.retries=0;t.failTimes=[]}
       if(t.msg.textContent==='缓冲中…')t.msg.textContent='';}
     const be=bufferEnd(v);
     if(be>t.lastBufferEnd+0.1){t.lastBufferEnd=be;t.lastBufferAt=now}
-    const noProgress=now-t.lastProgressAt, noBuffer=now-t.lastBufferAt;
+    const noProgress=now-t.lastProgressAt,noBuffer=now-t.lastBufferAt;
     const ahead=be-v.currentTime;
     if(!t.started){
-      // startup: allow slow first frame while data is still arriving
-      if(now-t.attachAt>20000&&noBuffer>8000)onFatal('startup-timeout');
-      return;
+      if(now-t.attachAt>20000&&noBuffer>8000)w.onFatal('startup-timeout');
+      continue;
     }
-    if(v.paused){if(!t.suspended)v.play().catch(()=>{});return}
+    if(v.paused){if(!t.suspended)v.play().catch(()=>{});continue}
+    // gentle live-edge chase (native HLS / HLS.js; mpegts chases internally)
+    const isFlv=t.streams[t.idx]&&t.streams[t.idx].type==='flv';
+    if(!isFlv){
+      const want=ahead>16?1.12:ahead>8?1.06:1;
+      if(Math.abs(v.playbackRate-want)>0.01)v.playbackRate=want;
+    }
     if(noProgress>3500&&t.msg.textContent==='')t.msg.textContent='缓冲中…';
-    if(noProgress>5000&&ahead>2&&!t.recoverTried){
-      // frozen but data buffered (MSE stuck): skip toward live edge in place
-      t.recoverTried=true;try{v.currentTime=Math.max(v.currentTime,be-1.5)}catch(e){}
-      v.play().catch(()=>{});t.lastProgressAt=now-2000;return;
+    if(noProgress>6000&&ahead>4&&now-t.lastRecoverAt>20000){
+      // frozen but data buffered (MSE stuck): one skip toward live edge
+      t.lastRecoverAt=now;t.recoverTried=true;noteBuffering(t);
+      try{v.currentTime=Math.max(v.currentTime,be-2)}catch(e){}
+      v.play().catch(()=>{});t.lastProgressAt=now-2000;continue;
     }
-    if(noProgress>10000&&ahead<1)onFatal('stall-empty-buffer');
-    else if(noProgress>14000)onFatal('stall-frozen');
-  },1000);
+    if(noProgress>10000&&ahead<1)w.onFatal('stall-empty-buffer');
+    else if(noProgress>14000)w.onFatal('stall-frozen');
+  }
+},1000);
+// Auto-degrade: 3 buffering episodes in 60s -> drop one quality tier if a
+// lower one exists (toast tells Edward); already lowest -> switch CDN line.
+function noteBuffering(t){
+  const now=Date.now();
+  t.bufferEvents=t.bufferEvents.filter(x=>now-x<60000);t.bufferEvents.push(now);
+  if(t.bufferEvents.length<3||now-t.lastDegradeAt<60000||t.dead||t.suspended)return;
+  t.bufferEvents=[];t.lastDegradeAt=now;
+  const cur=t.actualTier??t.quality;
+  const lower=(t.allStreams||[]).some(x=>(x.tier??0)<cur);
+  if(lower&&cur>0){
+    t.quality=cur-1;saveWall();
+    toast(t.p.name+' 有点卡，已自动降到'+QLABEL[t.quality]+'清晰度');
+    t.streams=orderStreams(t,t.allStreams);t.idx=0;t.retries=0;attach(t);
+  }else if(t.idx+1<t.streams.length){
+    toast(t.p.name+' 有点卡，换一条线路试试');failover(t,'auto-line');
+  }
 }
 function failover(t,why){
   const s=t.streams[t.idx];if(s)markLine(t,s,false);
