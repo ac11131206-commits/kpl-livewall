@@ -314,15 +314,52 @@ $('#btnRefresh').onclick=()=>{refreshStatus(true);tiles.forEach(t=>{t.retries=0;
 // no seek, no re-attach, no re-render. saveWall is debounced off the tap.
 let saveWallTimer=null;
 function saveWallSoon(){clearTimeout(saveWallTimer);saveWallTimer=setTimeout(saveWall,800)}
+// ---- iOS native-HLS audio-session arbitration ----
+// Two UNMUTED native-HLS <video> elements on iPhone: iOS pauses one of them
+// (screenshot: 清清 系统暂停 while 萝卜 plays). FLV via mpegts.js/MMS does not
+// compete for that native audio session, so on iOS only ONE tile should use
+// native HLS; extra Huya/Bilibili/Douyin/Kuaishou tiles prefer their FLV
+// variant (same quality tier), and a system-paused native tile auto-switches
+// to FLV and resumes with sound instead of asking Edward to tap.
+function curStream(t){return t.streams&&t.streams[t.idx]}
+function isNativeHLS(t){const s=curStream(t);return !!(isIOS&&s&&s.type==='hls')}
+function otherNativeHLS(t,unmutedOnly){return [...tiles.values()].some(o=>o!==t&&isNativeHLS(o)&&(!unmutedOnly||!o.video.muted))}
+function shouldPreferFlv(ios,mse,forced,otherNative){return !!(ios&&mse&&(forced||otherNative))}
+function streamProtoRank(s,preferFlv){return preferFlv?(s.type==='flv'?0:1):(s.type==='hls'?0:1)}
+function hasFlvVariant(t){return (t.streams||[]).some(s=>s.type==='flv')||(t.allStreams||[]).some(s=>s.type==='flv'&&(s.tier??0)<=(t.actualTier??t.quality??0))}
+function switchToFlv(t,reason){
+  if(!isIOS||!hasMSE||t.dead)return false;
+  const now=Date.now();
+  t.protoSwitches=(t.protoSwitches||[]).filter(x=>now-x<300000);
+  if(t.protoSwitches.length>=3){t.protoNote='协议切换已达上限（'+reason+'），保持当前线路';return false}
+  if(!hasFlvVariant(t))return false;
+  t.preferFlv=true;
+  const ordered=orderStreams(t,t.allStreams&&t.allStreams.length?t.allStreams:t.streams);
+  const idx=ordered.findIndex(s=>s.type==='flv');
+  if(idx<0)return false;
+  t.streams=ordered;t.idx=idx;t.retries=0;t.failTimes=[];t.systemPauses=[];
+  t.protoSwitches.push(now);t.protoNote='已切FLV：'+reason;
+  toast(t.p.name+' 已自动切到FLV线路，两路声音互不抢');
+  attach(t);return true;
+}
 function setSound(t,on){
   const v=t.video;
   if(on){
     if(v.volume===0)v.volume=.6;
+    t.wantSound=true;
+    // Proactive: unmuting a 2nd native-HLS tile while another unmuted
+    // native-HLS tile exists -> move THIS tile to FLV first (same tier).
+    if(isNativeHLS(t)&&otherNativeHLS(t,true)){
+      v.muted=false;t.unmuteCount=(t.unmuteCount||0)+1;
+      if(switchToFlv(t,'开声时与另一路原生HLS冲突')){syncBar(t);saveWallSoon();return}
+      toast(t.p.name+' 只有原生HLS线路，两路开声时系统可能暂停一路');
+    }
     v.muted=false;
     t.unmuteCount=(t.unmuteCount||0)+1;
     if(t.suspended)resumeTile(t);       // was off-screen-suspended: reload properly
     else if(v.paused)v.play().catch(()=>{}); // only if actually paused
   }else{
+    t.wantSound=false;
     v.muted=true;
   }
   syncBar(t);saveWallSoon();
@@ -351,10 +388,12 @@ function addTile(p,opts={}){
   <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
-  t.video.disablePictureInPicture=true;t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;
+  t.video.disablePictureInPicture=true;t.video.volume=opts.volume??.6; t.video.muted=opts.muted!==false;t.wantSound=!t.video.muted;
   el.querySelector('.snd').onclick=()=>setSound(t,t.video.muted);
   // Tap a system-paused tile to resume it (see watchdog anti-fight below).
-  t.video.addEventListener('click',()=>{if(t.video.paused&&!t.dead){t.systemPauses=[];resumeTile(t)}});
+  t.video.addEventListener('click',()=>{if(t.video.paused&&!t.dead){t.systemPauses=[];
+    if(!t.video.muted&&isNativeHLS(t)&&otherNativeHLS(t,true)&&switchToFlv(t,'点画面时切FLV避开音频仲裁'))return;
+    resumeTile(t)}});
   // Track pauses we did not cause: iOS may pause one unmuted element when
   // another starts audio. Count them for diagnostics + watchdog backoff.
   t.video.addEventListener('pause',()=>{if(t.started&&!t.suspended&&!t.dead){
@@ -416,6 +455,7 @@ async function copyDiag(t){
     '帧: '+frames,
     '状态: started='+t.started+' paused='+v.paused+' muted='+v.muted+' volume='+v.volume+' retries='+t.retries+' 解析 '+(t.resolveMs??'?')+'ms',
     '音频: '+audioInfo+' 开声次数 '+(t.unmuteCount||0)+' 系统暂停 '+(t.pauseCount||0)+'次',
+    '协议: '+(isNativeHLS(t)?'原生HLS':(s.type||'?'))+' 切换记录: '+(t.protoNote||'无')+'（共'+(t.protoSwitches||[]).length+'次）',
     '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
     'MSE: '+(window.MediaSource?'classic':window.ManagedMediaSource?'managed(MMS)':'none'),
     'UA: '+navigator.userAgent].join('\n');
@@ -445,15 +485,20 @@ function orderStreams(t,streams){
   const target=below.length?below[below.length-1]:tiers[0]; // only higher tier offered
   t.actualTier=target;syncQualityBtn(t);
   const usable=streams.filter(x=>(x.tier??0)<=target);
-  // iPhone Safari has no classic MSE (ManagedMediaSource only iOS 17.1+):
-  // native HLS must always be tried before any FLV line on iOS (within a tier).
+  // iOS protocol split: first tile native HLS (no MSE needed, lightest CPU);
+  // if another tile already occupies native HLS (or this tile was forced to
+  // FLV after a system pause), prefer FLV/MMS within the same tier so two
+  // unmuted tiles don't fight over the native audio session. No MSE
+  // (iOS <17.1) -> FLV impossible, keep native HLS.
+  const preferFlv=shouldPreferFlv(isIOS,hasMSE,t.preferFlv,otherNativeHLS(t,false));
+  if(preferFlv&&!t.protoNote)t.protoNote='已有原生HLS路，本路优先FLV';
   const h=lineHealth(),now=Date.now();
   return usable.map((s,i)=>({s,i,
     bad:(h[lineKey(t,s)]||{}).badUntil>now?1:0,
     good:(h[lineKey(t,s)]||{}).goodAt||0}))
     .sort((a,b)=>(b.s.tier??0)-(a.s.tier??0) // target tier first, then lower for failover
       ||a.bad-b.bad
-      ||(isIOS?((a.s.type==='hls'?0:1)-(b.s.type==='hls'?0:1)):0)
+      ||(isIOS?(streamProtoRank(a.s,preferFlv)-streamProtoRank(b.s,preferFlv)):0)
       ||b.good-a.good
       ||(((a.s.tier??0)===target)?(b.s.bitrate||0)-(a.s.bitrate||0):(a.s.bitrate||0)-(b.s.bitrate||0))
       ||a.i-b.i).map(x=>x.s);
@@ -503,7 +548,10 @@ async function attach(t){
     errorHandled=true;failover(t,why);
   };
   v.onplaying=()=>{if(gen!==t.gen)return;t.started=true;setMsg(t,'');t.lastProgressAt=Date.now();
-    if(!t.stableSince)t.stableSince=Date.now();markLine(t,s,true)};
+    if(!t.stableSince)t.stableSince=Date.now();markLine(t,s,true);
+    // Restore sound after a muted-autoplay fallback (e.g. protocol switch):
+    // Edward already asked for sound on this tile, don't silently lose it.
+    if(t.wantSound&&v.muted){v.muted=false;syncBar(t)}};
   // Autoplay rejection is NOT a line failure: mute-fallback, then wait for canplay.
   const tryPlay=()=>{if(gen!==t.gen)return;v.play().catch(()=>{
     if(!v.muted){v.muted=true;syncBar(t);v.play().catch(()=>{})}
@@ -593,7 +641,13 @@ setInterval(()=>{
       // every 5s, and after 3 system pauses in 30s stop auto-resuming and
       // let Edward tap the tile. Muted tiles never hit this.
       const sp=(t.systemPauses||[]).filter(x=>now-x<30000);
-      if(sp.length>=3){if(t.msg.textContent==='')setMsg(t,'系统暂停了这一路，点画面继续')}
+      // Self-heal: unmuted native-HLS tile system-paused while another
+      // unmuted tile plays -> switch this tile to its FLV variant (same
+      // tier) and resume with sound, no tap needed. Only if no FLV variant
+      // (or switch cap hit) do we fall back to the tap-to-resume hint.
+      const otherUnmuted=[...tiles.values()].some(o=>o!==t&&!o.video.muted&&!o.video.paused&&!o.dead);
+      if(sp.length>=2&&!v.muted&&isNativeHLS(t)&&otherUnmuted&&switchToFlv(t,'系统暂停原生HLS（音频仲裁）'))continue;
+      if(sp.length>=3){if(t.msg.textContent==='')setMsg(t,hasFlvVariant(t)?'系统暂停了这一路，点画面继续':'系统暂停了这一路（无FLV线路可切），点画面继续')}
       else if(now-(t.lastAutoResumeAt||0)>5000){t.lastAutoResumeAt=now;v.play().catch(()=>{})}
       continue}
     // gentle live-edge chase (native HLS / HLS.js; mpegts chases internally)
