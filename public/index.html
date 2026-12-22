@@ -65,7 +65,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 03:15</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 03:30</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnAllMute">全部静音</button><label style="font-size:14px">声音 <select id="audioMode"><option value="stable">稳定单路</option><option value="mix">多路混音</option></select></label><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
@@ -105,7 +105,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-23 03:15';
+const APP_VERSION='v12-23 03:30';
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMMS=!!window.ManagedMediaSource;
 const hasClassicMSE=!!window.MediaSource;
@@ -788,7 +788,7 @@ async function copyWallDiag(){
     '本机容量: '+capacityText(),
     '汇总（每路: 暂停/waiting/掉帧/音频输出/播放进展占比）:'];
   for(const t of list){const st=t.stats,v=t.video;
-    head.push('- '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+') 系统暂停'+(t.pauseCount||0)+' waiting'+st.waitingCount+' 掉帧'+(st.droppedLatest!=null?(st.droppedLatest-(st.droppedBase||0)):'?')+' 音频:'+audioOutputState({wantSound:t.wantSound,muted:v.muted,paused:v.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:v.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples,volume:v.volume,progressing:!v.paused&&Date.now()-t.lastProgressAt<3000})+' 进展占比'+(st.samples?Math.round(100*st.playingSamples/st.samples):0)+'% 运行'+Math.round((Date.now()-st.bornAt)/1000)+'秒');}
+    head.push('- '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+') 系统暂停'+(t.pauseCount||0)+' waiting'+st.waitingCount+' 掉帧'+(st.droppedLatest!=null?(st.droppedLatest-(st.droppedBase||0)):'?')+' 音频:'+audioOutputState({wantSound:t.wantSound,muted:v.muted,paused:v.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:v.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples,volume:t.video.volume,progressing:!t.video.paused&&Date.now()-t.lastProgressAt<3000})+' 进展占比'+(st.samples?Math.round(100*st.playingSamples/st.samples):0)+'% 运行'+Math.round((Date.now()-st.bornAt)/1000)+'秒');}
   const body=list.map(t=>'\n===== '+t.p.name+' =====\n'+diagLines(t).join('\n')).join('\n');
   await copyText(head.join('\n')+(body||'\n（墙上暂无直播间）')+'\n\n'+stressReportText(),'全墙诊断已复制（'+list.length+'路），粘贴发给 Muse 就行');
 }
@@ -1399,10 +1399,17 @@ function stressFinalizeMetrics(cur,endAt){
       waitingCount:st?st.waitingCount-m.waiting0:0,waitingSec:m.waitingSec,
       pauses:t?(t.pauseCount||0)-m.pauses0:0,errorPauses:t?(t.errorPauseCount||0)-m.errPauses0:0,sourceFault:!!(t&&t.sourceFault),reconnects,
       bufAvg:m.bufN?m.bufSum/m.bufN:null,bufMin:m.bufMin,
-      audio:t?audioOutputState({wantSound:t.wantSound,muted:t.video.muted,paused:t.video.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:t.video.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples,volume:v.volume,progressing:!v.paused&&Date.now()-t.lastProgressAt<3000}):'已移除',
+      audio:t?audioOutputState({wantSound:t.wantSound,muted:t.video.muted,paused:t.video.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:t.video.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples,volume:t.video.volume,progressing:!t.video.paused&&Date.now()-t.lastProgressAt<3000}):'已移除',
       pauseEvents:t?(t.pauseLog||[]).slice(m.pauseLog0||0):[],
       mainAudio:!!t&&mainAudioKey===m.key};
   });
+}
+function stressFinalizeSafe(cur,endAt){
+  try{return stressFinalizeMetrics(cur,endAt)}
+  catch(e){return cur.metrics.map(m=>({name:m.name,platform:m.platform,room:m.room,removed:m.removed,
+    progress:0,advanceSec:Math.round(m.advance||0),droppedRate:null,dropped:null,total:null,
+    waitingCount:0,waitingSec:m.waitingSec||0,pauses:0,errorPauses:0,sourceFault:false,reconnects:0,
+    bufAvg:m.bufN?m.bufSum/m.bufN:null,bufMin:m.bufMin,audio:'结算异常:'+(e&&e.message||e),pauseEvents:[],mainAudio:false}))}
 }
 function stressMeasuredMax(){
   try{return JSON.parse(localStorage.getItem('kpl-stress-max')||'{}')}catch(e){return{}}
@@ -1492,7 +1499,7 @@ async function stressRun(){
     toast('压力测试 '+count+' 路开始（'+S.durSec+'秒）');
     while(alive()&&Date.now()<cur.endsAt)await stressSleep(1000);
     if(!alive())return; // manual stop handled in stressStop
-    const metrics=stressFinalizeMetrics(cur,Date.now());
+    const metrics=stressFinalizeSafe(cur,Date.now());
     const v=stressVerdict(metrics,S.durSec);
     S.results.push({count,durSec:S.durSec,metrics,reasons:v.reasons,events:cur.events.slice(),
       verdict:v.pass?'pass':v.sourceFault?'sourceFault':v.clearFail?'clearFail':'marginal'});
@@ -1554,7 +1561,7 @@ function stressStop(){
   const S=stressState;if(!S||!S.active)return;
   S.runId++; // invalidate run loop
   if(S.cur){
-    const metrics=stressFinalizeMetrics(S.cur,Date.now());
+    const metrics=stressFinalizeSafe(S.cur,Date.now());
     const v=stressVerdict(metrics,Math.max(1,(Date.now()-S.cur.startedAt)/1000));
     S.results.push({count:S.cur.count,label:S.cur.label,durSec:Math.round((Date.now()-S.cur.startedAt)/1000),
       metrics,reasons:v.reasons,events:S.cur.events.slice(),verdict:'stopped'});
@@ -1601,7 +1608,7 @@ async function stressIso(kind){
   toast('故障隔离 '+kind+' 开始（120秒'+(window.__stressNoSwitch?'，已关自动切线':'')+'）');
   while(alive()&&Date.now()<cur.endsAt)await stressSleep(1000);
   if(!alive())return;
-  const metrics=stressFinalizeMetrics(cur,Date.now());
+  const metrics=stressFinalizeSafe(cur,Date.now());
   const v=stressVerdict(metrics,120);
   const diag=list.filter(t=>tiles.has(t.p.key)).map(t=>'\n--- '+t.p.name+' 完整诊断 ---\n'+diagLines(t).join('\n')).join('\n');
   S.results.push({count:list.length,durSec:120,metrics,reasons:v.reasons,events:cur.events.slice(),diag,
@@ -1651,7 +1658,11 @@ async function oneClickTest(){
   S.sampleTimer=setInterval(stressSample,1000);
   stressRenderStatus();
   toast('一键测试开始，约5分钟，不用再点任何按钮');
-  await refreshStatus(true);
+  try{
+  // status fetch must never hang the sequence (no timeout in refreshStatus)
+  const statusOk=await Promise.race([refreshStatus(true).then(()=>true),
+    stressSleep(15000).then(()=>false)]);
+  if(!statusOk){S.note+='；直播状态查询超时15秒，使用已有状态继续';stressRenderStatus()}
   if(!alive())return;
   const livePlat=plat=>allPlayers().filter(p=>p.platform===plat&&p.room&&(statuses[p.key]||{}).status==='live');
   const named=(name,plat)=>{const p=allPlayers().find(x=>x.name===name&&x.platform===plat);
@@ -1681,9 +1692,11 @@ async function oneClickTest(){
       endsAt:Date.now()+st.durSec*1000,events:[],metrics:list.map(stressSnapshot)};
     S.cur=cur;stressRenderStatus();
     toast('一键测试 '+st.name+'（'+st.durSec+'秒）');
-    while(alive()&&Date.now()<cur.endsAt)await stressSleep(1000);
+    while(alive()&&Date.now()<cur.endsAt){await stressSleep(1000);
+      if(Date.now()>cur.endsAt+45000){S.note+='；阶段计时异常超时，强制进入下一阶段';break}
+      stressRenderStatus()}
     if(!alive())return; // cancel handled in stressStop -> stressFinish restores wall
-    const metrics=stressFinalizeMetrics(cur,Date.now());
+    const metrics=stressFinalizeSafe(cur,Date.now());
     const v=stressVerdict(metrics,st.durSec);
     const diag=list.filter(t=>tiles.has(t.p.key)).map(t=>'\n--- '+t.p.name+' 完整诊断 ---\n'+diagLines(t).join('\n')).join('\n');
     S.results.push({count:list.length,label:st.name,durSec:st.durSec,metrics,reasons:v.reasons,
@@ -1693,7 +1706,15 @@ async function oneClickTest(){
     if(v.pass&&list.length>=2)S.maxStable=2;
     stressRenderStatus();
   }
-  stressFinish();
+  }catch(e){
+    // never hang silently: surface exact stage+reason, still emit report
+    const msg='一键测试异常中断于 '+(S.oc?S.oc.stageName:'准备阶段')+'：'+(e&&e.message||e);
+    S.note=(S.note?S.note+'；':'')+msg;
+    S.results.push({count:tiles.size,label:'异常中断',durSec:Math.round((Date.now()-S.startedAt)/1000),
+      metrics:[],reasons:[{name:'序列',ok:false,why:msg}],events:[],verdict:'clearFail'});
+    toast(msg);
+  }
+  if(alive()||S.active)stressFinish();
 }
 $('#btnOneClick').onclick=oneClickTest;
 
