@@ -328,7 +328,9 @@ function setSound(t,on){
   syncBar(t);saveWallSoon();
 }
 function resumeTile(t){
+  const wasSuspended=t.suspended;
   t.suspended=false;t.lastProgressAt=Date.now();t.lastBufferAt=Date.now();
+  if(wasSuspended&&!t.started){playTile(t,true);return} // never got going: fresh resolve
   try{if(t.player&&t.player.load&&t.player.attachMediaElement)t.player.load();
     else if(t.player&&t.player.startLoad)t.player.startLoad(-1);}catch(e){}
   if(t.video.paused)t.video.play().catch(()=>{});
@@ -364,23 +366,35 @@ function addTile(p,opts={}){
     toast(p.name+' 清晰度：'+QLABEL[t.quality]);t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
   el.querySelector('.dg').onclick=()=>copyDiag(t);
   el.querySelector('.re').onclick=()=>{t.retries=0;t.failTimes=[];t.dead=false;playTile(t,true)};
-  el.querySelector('.rm').onclick=()=>{destroyPlayer(t);el.remove();tiles.delete(p.key);saveWall()};
+  el.querySelector('.rm').onclick=()=>{clearTimeout(t.offTimer);if(t.io)t.io.disconnect();destroyPlayer(t);el.remove();tiles.delete(p.key);saveWall()};
   t.video.addEventListener('playing',()=>{setMsg(t,'');t.started=true;if(!t.stableSince)t.stableSince=Date.now();t.lastProgressAt=Date.now()});
   t.video.addEventListener('waiting',()=>{if(t.video.paused||t.suspended||!t.started)return;
     setMsg(t,'缓冲中…');noteBuffering(t)});
   tiles.set(p.key,t);syncBar(t);syncQualityBtn(t);saveWall();
   if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('默认已是最低清晰度（流畅），多路播放更稳；可在顶部改清晰度')}
   setTimeout(()=>playTile(t),tiles.size*350);
-  new IntersectionObserver(es=>es.forEach(e=>{
-    if(!e.isIntersecting&&t.video.muted&&!t.suspended){
-      t.suspended=true;
-      try{if(t.player&&t.player.unload)t.player.unload(); // mpegts: stop FLV download
-        else if(t.player&&t.player.stopLoad)t.player.stopLoad();}catch(err){}
-      t.video.pause();
-    }else if(e.isIntersecting&&t.suspended){
-      resumeTile(t);
+  // Off-screen suspend must NEVER kill a tile Edward just added. On a phone
+  // the 2nd tile sits partly below the fold; the old observer (no rootMargin,
+  // instant suspend) unloaded it -> black/spinning while tile 1 played.
+  // Now: 1.5-viewport rootMargin, first 4 tiles never suspend, others only
+  // after 30s continuously far off-screen and muted and already started.
+  t.io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){
+      clearTimeout(t.offTimer);t.offTimer=null;
+      if(t.suspended){setMsg(t,'');resumeTile(t)}
+    }else if(!t.offTimer){
+      t.offTimer=setTimeout(()=>{
+        t.offTimer=null;
+        const idx=[...tiles.values()].indexOf(t);
+        if(idx<4||!t.video.muted||t.suspended||!t.started)return;
+        t.suspended=true;setMsg(t,'屏外暂停，点画面继续');
+        try{if(t.player&&t.player.unload)t.player.unload();
+          else if(t.player&&t.player.stopLoad)t.player.stopLoad();}catch(err){}
+        t.video.pause();
+      },30000);
     }
-  }),{threshold:.05}).observe(el);
+  }),{rootMargin:'150% 0px',threshold:0});
+  t.io.observe(el);
 }
 function setMsg(t,txt){if(t.msg.textContent!==txt)t.msg.textContent=txt;t.msg.hidden=!txt}
 async function copyDiag(t){
@@ -449,7 +463,11 @@ async function playTile(t,force){
   setMsg(t,t.retries?'重新连接中…':'解析中…');const t0=Date.now();const gen=++t.gen;
   try{
     // fresh=1 on re-resolve: never reuse the same signed URLs that just failed
-    const r=await fetch(`/api/resolve?platform=${t.p.platform}&room=${encodeURIComponent(t.p.room)}${force?'&fresh=1':''}`);
+    // Resolve must time out: a cold serverless function on the 2nd tile
+    // otherwise leaves it spinning in 解析中 forever (watchdog starts later).
+    const ctl=new AbortController();const kill=setTimeout(()=>ctl.abort(),12000);
+    let r;try{r=await fetch(`/api/resolve?platform=${t.p.platform}&room=${encodeURIComponent(t.p.room)}${force?'&fresh=1':''}`,{signal:ctl.signal})}
+    finally{clearTimeout(kill)}
     const d=await r.json();
     if(gen!==t.gen)return;
     if(!d.live||!d.streams||!d.streams.length){setMsg(t,d.message||'未开播');return}
