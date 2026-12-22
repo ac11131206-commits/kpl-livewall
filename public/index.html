@@ -44,6 +44,13 @@ button:active{background:#2a3850}
 #addPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
 #addErr{color:#ff9db0;font-size:13px;min-height:18px}
 #btnAddGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
+#stressPanel{display:none;margin:8px;padding:14px;background:#141b27;border:1px solid #2c3a50;border-radius:12px}
+#stressPanel.open{display:block}#stressPanel h3{margin:0 0 10px;font-size:16px}
+#stressPanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+#stressPanel .hint{color:#93a4bb;font-size:12px;line-height:1.6}
+#stressStatus{font-size:14px;line-height:1.7;white-space:pre-wrap}
+#stressReport{white-space:pre-wrap;word-break:break-word;background:#0b0e13;border:1px solid #222b3a;border-radius:8px;padding:10px;font-size:12px;line-height:1.6;max-height:50vh;overflow:auto;display:none}
+#btnStressGo{background:#d92d20;border-color:#d92d20;color:#fff;font-weight:700}
 /* While anything plays, drop compositing-expensive effects on iPhone:
    rounded-corner clipping of a video layer forces offscreen rendering,
    a sticky header repaints over scrolling video, text-shadow is pricey. */
@@ -54,13 +61,13 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 02:15</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 02:30</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnAllMute">全部静音</button><label style="font-size:14px">声音 <select id="audioMode"><option value="stable">稳定单路</option><option value="mix">多路混音</option></select></label><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
 <select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
 <option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
-<button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnFs">全屏</button></header>
+<button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnStress" title="渐进式压力测试 2→3→4→6路">压力测试</button><button id="btnFs">全屏</button></header>
 <div id="addPanel">
 <h3>添加直播间（想加哪个加哪个）</h3>
 <div class="row"><input id="addInput" placeholder="粘贴直播链接，或输入房间号/账号" autocomplete="off"></div>
@@ -71,6 +78,14 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 <button id="btnAddGo">添加并播放</button><button id="btnAddClose">关闭</button></div>
 <div id="addErr"></div>
 <div class="hint">支持粘贴斗鱼/虎牙/抖音/快手/B站直播链接自动识别；也可以选平台后直接填房间号。添加后会保存在「我的添加」里，下次打开还在。</div>
+</div>
+<div id="stressPanel">
+<h3>压力测试（渐进式 2→3→4→6 路）</h3>
+<div class="row"><label>平台 <select id="stressMode"><option value="mixed">混合（虎牙+斗鱼）</option><option value="huya">虎牙</option><option value="douyu">斗鱼</option></select></label>
+<label>每阶段时长 <select id="stressDur"><option value="120">2分钟（快速）</option><option value="300">5分钟</option><option value="1800">30分钟（只测2路长测）</option></select></label>
+<button id="btnStressGo">开始测试</button><button id="btnStressStop" disabled>停止</button><button id="btnStressCopy">复制报告</button><button id="btnStressClose">关闭</button></div>
+<div class="hint">自动挑当前直播中的房间上墙，稳定单路主声音。测试期间禁用自动降清晰度/自动换线掩盖问题；重连、换线都会记为测试事件并计入判定。判定标准（每路都要满足）：播放进展≥95%、掉帧率&lt;2%、系统暂停0次、重连/换线≤1次、waiting时间&lt;阶段时长5%。明显失败（进展&lt;90% 或系统暂停≥2 或重连≥3）自动回退到上一个稳定路数。最大稳定路数只认本机实测，不用理论值。建议先跑混合2路30分钟，再跑3/4/6路快速阶段。测试会清空当前墙面（原墙面配置会在测试结束后恢复）。</div>
+<div id="stressStatus"></div><pre id="stressReport"></pre>
 </div>
 <section id="wall" data-layout="auto"><div class="empty" id="wallEmpty">点下方选手上墙播放（只播画面），或点「＋ 添加直播间」加任意房间</div></section>
 <section id="dir"><h2>选手目录</h2>
@@ -86,7 +101,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-23 02:15';
+const APP_VERSION='v12-23 02:30';
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMMS=!!window.ManagedMediaSource;
 const hasClassicMSE=!!window.MediaSource;
@@ -155,7 +170,7 @@ $('#quality').onchange=e=>{globalQuality=parseInt(e.target.value,10);localStorag
   toast('清晰度已切换为'+QLABEL[globalQuality]+(globalQuality===0?'（最低，最流畅）':''))};
 $('#btnFs').onclick=()=>document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
 let toastTimer;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',3200)}
-function saveWall(){localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:!t.wantSound,volume:(t.waActive?(t.waVol??.6):t.video.volume),quality:t.quality}))))}
+function saveWall(){if(window.__stressActive)return;localStorage.setItem('kpl-wall',JSON.stringify([...tiles.values()].map(t=>({key:t.p.key,muted:!t.wantSound,volume:(t.waActive?(t.waVol??.6):t.video.volume),quality:t.quality}))))}
 
 // ---------- custom add: link/room parser (unit-tested, keep markers) ----------
 //__PARSER_START__
@@ -726,7 +741,7 @@ async function copyWallDiag(){
   for(const t of list){const st=t.stats,v=t.video;
     head.push('- '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+') 系统暂停'+(t.pauseCount||0)+' waiting'+st.waitingCount+' 掉帧'+(st.droppedLatest!=null?(st.droppedLatest-(st.droppedBase||0)):'?')+' 音频:'+audioOutputState({wantSound:t.wantSound,muted:v.muted,paused:v.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:v.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples})+' 进展占比'+(st.samples?Math.round(100*st.playingSamples/st.samples):0)+'% 运行'+Math.round((Date.now()-st.bornAt)/1000)+'秒');}
   const body=list.map(t=>'\n===== '+t.p.name+' =====\n'+diagLines(t).join('\n')).join('\n');
-  await copyText(head.join('\n')+(body||'\n（墙上暂无直播间）'),'全墙诊断已复制（'+list.length+'路），粘贴发给 Muse 就行');
+  await copyText(head.join('\n')+(body||'\n（墙上暂无直播间）')+'\n\n'+stressReportText(),'全墙诊断已复制（'+list.length+'路），粘贴发给 Muse 就行');
 }
 $('#btnWallDiag').onclick=copyWallDiag;
 function syncBar(t){t.el.querySelector('.snd').textContent=t.wantSound?'静音':'开声';const b=t.el.querySelector('.mainbadge');if(b)b.hidden=!(audioMode==='stable'&&t.wantSound&&mainAudioKey===t.p.key)}
@@ -1135,10 +1150,12 @@ function noteBuffering(t){
   const last=t.bufferEvents[t.bufferEvents.length-1]||0;
   t.bufferEvents=t.bufferEvents.filter(x=>now-x<90000);
   if(now-last>=10000)t.bufferEvents.push(now);
+  if(window.__stressActive)return; // stress test: no auto-degrade masking
   if(t.bufferEvents.length<3||now-t.lastDegradeAt<60000||t.dead||t.suspended)return;
   t.bufferEvents=[];degradeTile(t,'有点卡');
 }
 function degradeTile(t,why){
+  if(window.__stressActive){stressEvent(t,'自动降级被测试禁用（'+why+'）');return}
   const now=Date.now();
   if(now-t.lastDegradeAt<60000||t.dead||t.suspended)return;
   t.lastDegradeAt=now;
@@ -1156,6 +1173,7 @@ function degradeTile(t,why){
   }
 }
 function failover(t,why){
+  stressEvent(t,'换线/重连（'+why+'）');
   t.failoverCount=(t.failoverCount||0)+1;
   const s=t.streams[t.idx];if(s)markLine(t,s,false);
   const now=Date.now();
@@ -1171,6 +1189,7 @@ function failover(t,why){
 }
 function nextLine(t){failover(t,'manual')}
 function reResolve(t){
+  stressEvent(t,'重新解析直播间');
   if(t.dead)return;
   t.retries++;
   if(t.retries>8){t.dead=true;destroyPlayer(t);setMsg(t,'播放中断，点重连再试');return}
@@ -1186,5 +1205,246 @@ document.addEventListener('visibilitychange',()=>{
   list.sort((a,b)=>(b.wantSound-a.wantSound));
   list.slice(0,audioMode==='stable'?1:2).forEach((t,i)=>setTimeout(()=>{if(t.video.paused)t.video.play().catch(()=>{})},i*400));
 });
+// ---- progressive stress test (v02:30) ----
+// Stages 2->3->4->6 tiles, auto-picked LIVE rooms, stable single-main-audio.
+// During a test, auto-degrade/auto line-switch masking is DISABLED
+// (noteBuffering/degradeTile guards above); the existing long-threshold
+// safety watchdog (20s zero-progress) stays, and every failover/re-resolve
+// is logged as a test event counting against stability. Max stable tile
+// count is ONLY ever a measured result on this device, never theoretical.
+const STRESS_STAGES=[2,3,4,6];
+const STRESS_TH={progress:0.95,clearProgress:0.90,dropped:0.02,clearDropped:0.10,pauses:0,clearPauses:2,reconnects:1,clearReconnects:3,waitingRatio:0.05};
+let stressState=null; // {active,runId,mode,durSec,results,cur,addedKeys,events,prevWall,startedAt,note}
+function stressEvent(t,kind){
+  if(!stressState||!stressState.active)return;
+  const e={at:new Date().toLocaleTimeString(),key:t.p.key,name:t.p.name,kind};
+  stressState.events.push(e);
+  if(stressState.cur)stressState.cur.events.push(e);
+}
+function stressVerdict(list,durSec){
+  // Pure verdict from per-tile metrics; unit-simulated in tests.
+  const reasons=[];let pass=list.length>0,clearFail=false;
+  for(const m of list){
+    const r=[];
+    if(m.removed){r.push('测试中被手动移除');pass=false}
+    if(m.progress<STRESS_TH.progress){r.push('进展'+Math.round(m.progress*100)+'%<95%');pass=false}
+    if(m.progress<STRESS_TH.clearProgress)clearFail=true;
+    if(m.droppedRate!=null&&m.droppedRate>=STRESS_TH.dropped){r.push('掉帧率'+(m.droppedRate*100).toFixed(1)+'%≥2%');pass=false}
+    if(m.droppedRate!=null&&m.droppedRate>=STRESS_TH.clearDropped)clearFail=true;
+    if(m.pauses>STRESS_TH.pauses){r.push('系统暂停'+m.pauses+'次');pass=false}
+    if(m.pauses>=STRESS_TH.clearPauses)clearFail=true;
+    if(m.reconnects>STRESS_TH.reconnects){r.push('重连/换线'+m.reconnects+'次');pass=false}
+    if(m.reconnects>=STRESS_TH.clearReconnects)clearFail=true;
+    if(durSec>0&&m.waitingSec/durSec>=STRESS_TH.waitingRatio){r.push('waiting '+m.waitingSec+'秒≥5%');pass=false}
+    reasons.push({name:m.name,ok:r.length===0,why:r.join('；')||'达标'});
+  }
+  return{pass,clearFail:clearFail&&!pass,reasons};
+}
+function stressPickRooms(mode,need,excludeKeys){
+  const live=allPlayers().filter(p=>p.platform&&p.room&&!excludeKeys.has(p.key)&&(statuses[p.key]||{}).status==='live');
+  const hy=live.filter(p=>p.platform==='huya'),dy=live.filter(p=>p.platform==='douyu');
+  const other=live.filter(p=>p.platform!=='huya'&&p.platform!=='douyu');
+  let pool=[];
+  if(mode==='huya')pool=hy;
+  else if(mode==='douyu')pool=dy;
+  else{ // mixed: alternate Huya/Douyu, then any other live platform
+    let i=0;while(pool.length<need&&(i<hy.length||i<dy.length)){if(hy[i])pool.push(hy[i]);if(pool.length<need&&dy[i])pool.push(dy[i]);i++}
+    pool=pool.concat(other);
+  }
+  return pool.slice(0,need);
+}
+function stressRemoveTile(key){
+  const t=tiles.get(key);if(!t)return;
+  clearTimeout(t.offTimer);if(t.io)t.io.disconnect();
+  destroyPlayer(t);t.el.remove();tiles.delete(key);
+  if(mainAudioKey===key)mainAudioKey=null;
+}
+function stressSnapshot(t){
+  const st=t.stats;
+  return{key:t.p.key,name:t.p.name,platform:t.p.platform,room:t.p.room,
+    baseCt:null,baseWall:null,lastCt:null,advance:0,
+    waiting0:st.waitingCount,waitingSec:0,pauses0:t.pauseCount||0,
+    dropped0:st.droppedLatest,total0:st.totalLatest,
+    bufSum:0,bufMin:null,bufN:0,removed:false,events0:0};
+}
+function stressSample(){
+  const S=stressState;if(!S||!S.active||!S.cur)return;
+  const now=Date.now();
+  for(const m of S.cur.metrics){
+    const t=tiles.get(m.key);
+    if(!t){m.removed=true;continue}
+    const v=t.video;
+    if(t.started&&v.currentTime>0){
+      if(m.baseCt==null){m.baseCt=v.currentTime;m.baseWall=now;m.lastCt=v.currentTime}
+      else{const d=v.currentTime-m.lastCt;
+        if(d>0&&d<3)m.advance+=d; // ignore regressions/jumps (re-attach epochs)
+        m.lastCt=v.currentTime}
+      const ahead=bufferInfo(v).ahead;
+      m.bufSum+=ahead;m.bufN++;m.bufMin=m.bufMin==null?ahead:Math.min(m.bufMin,ahead);
+      if(!v.paused&&v.readyState<3)m.waitingSec++;
+    }
+  }
+  stressRenderStatus();
+}
+function stressFinalizeMetrics(cur,endAt){
+  return cur.metrics.map(m=>{
+    const t=tiles.get(m.key),st=t?t.stats:null;
+    const wallSec=m.baseWall?Math.max(1,(endAt-m.baseWall)/1000):0;
+    const dropped=(st&&st.droppedLatest!=null&&m.dropped0!=null)?st.droppedLatest-m.dropped0:null;
+    const total=(st&&st.totalLatest!=null&&m.total0!=null)?st.totalLatest-m.total0:null;
+    const reconnects=cur.events.filter(e=>e.key===m.key&&/换线|重新解析/.test(e.kind)).length;
+    return{name:m.name,platform:m.platform,room:m.room,removed:m.removed,
+      progress:wallSec?Math.min(1,m.advance/wallSec):0,advanceSec:Math.round(m.advance),
+      droppedRate:(dropped!=null&&total>100)?dropped/total:null,dropped,total,
+      waitingCount:st?st.waitingCount-m.waiting0:0,waitingSec:m.waitingSec,
+      pauses:t?(t.pauseCount||0)-m.pauses0:0,reconnects,
+      bufAvg:m.bufN?m.bufSum/m.bufN:null,bufMin:m.bufMin,
+      audio:t?audioOutputState({wantSound:t.wantSound,muted:t.video.muted,paused:t.video.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:t.video.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples}):'已移除',
+      mainAudio:!!t&&mainAudioKey===m.key};
+  });
+}
+function stressMeasuredMax(){
+  try{return JSON.parse(localStorage.getItem('kpl-stress-max')||'{}')}catch(e){return{}}
+}
+function stressRecordMax(mode,count,durSec){
+  const all=stressMeasuredMax();
+  if(!all[mode]||count>all[mode].count)
+    all[mode]={count,mode,durSec,device:deviceClass,at:new Date().toLocaleString()};
+  try{localStorage.setItem('kpl-stress-max',JSON.stringify(all))}catch(e){}
+  return all;
+}
+function stressMaxText(){
+  const all=stressMeasuredMax(),ks=Object.keys(all);
+  if(!ks.length)return'实测最大稳定路数：尚无实测记录（跑完压力测试后按本机结果记录，不用理论值）';
+  const nm={mixed:'混合',huya:'虎牙',douyu:'斗鱼'};
+  return'实测最大稳定路数（本机实测）：'+ks.map(k=>nm[k]+' '+all[k].count+'路（每阶段'+all[k].durSec+'秒，'+all[k].at+'）').join('；');
+}
+function stressReportText(){
+  const S=stressState;
+  const head='KPL直播墙压力测试报告 '+APP_VERSION+' '+new Date().toLocaleString()+' 设备='+deviceClass;
+  if(!S||!S.results.length)return head+'\n（本会话未跑压力测试）\n'+stressMaxText();
+  const nm={mixed:'混合（虎牙+斗鱼）',huya:'虎牙',douyu:'斗鱼'};
+  const lines=[head,'模式: '+nm[S.mode]+' 每阶段: '+S.durSec+'秒 声音: 稳定单路主声音',
+    '判定标准（每路）: 进展≥95% 掉帧率<2% 系统暂停0 重连/换线≤1 waiting<5%',
+    '本次实测最大稳定路数: '+(S.maxStable?S.maxStable+'路':'未测得（2路未通过或未完成）')+(S.note?'（'+S.note+'）':'')];
+  for(const r of S.results){
+    lines.push('\n— 阶段 '+r.count+'路 / '+r.durSec+'秒：'+(r.verdict==='pass'?'通过':r.verdict==='clearFail'?'明显失败（已回退）':r.verdict==='stopped'?'手动停止':'未达标（停止进阶）'));
+    for(const m of r.metrics)
+      lines.push('  '+m.name+' ('+(PLAT[m.platform]||m.platform)+' '+m.room+') 进展'+Math.round(m.progress*100)+'% ('+m.advanceSec+'秒) 掉帧'+(m.droppedRate!=null?(m.droppedRate*100).toFixed(1)+'% ('+m.dropped+'/'+m.total+')':'n/a')+' waiting '+m.waitingCount+'次/'+m.waitingSec+'秒 系统暂停'+m.pauses+' 重连/换线'+m.reconnects+' 缓冲avg/min '+(m.bufAvg!=null?m.bufAvg.toFixed(1)+'/'+m.bufMin.toFixed(1)+'秒':'n/a')+' 音频:'+m.audio+(m.mainAudio?'（主声音）':''));
+    for(const x of r.reasons)if(!x.ok)lines.push('  ✗ '+x.name+'：'+x.why);
+    if(r.events.length)lines.push('  事件: '+r.events.map(e=>e.at+' '+e.name+' '+e.kind).join('；'));
+  }
+  lines.push('\n'+stressMaxText());
+  return lines.join('\n');
+}
+function stressRenderStatus(){
+  const el=$('#stressStatus');if(!el)return;
+  const S=stressState;
+  if(!S||!S.active){el.textContent=stressMaxText();return}
+  const cur=S.cur;
+  let txt='测试中：'+({mixed:'混合',huya:'虎牙',douyu:'斗鱼'})[S.mode]+' · 已通过最大 '+(S.maxStable||0)+' 路';
+  if(cur){const remain=Math.max(0,Math.round((cur.endsAt-Date.now())/1000));
+    txt+='\n当前阶段 '+cur.count+' 路，剩余 '+Math.floor(remain/60)+'分'+(remain%60)+'秒';
+    for(const m of cur.metrics){const t=tiles.get(m.key);
+      const wall=m.baseWall?Math.max(1,(Date.now()-m.baseWall)/1000):0;
+      txt+='\n· '+m.name+' 进展'+(wall?Math.round(100*Math.min(1,m.advance/wall)):0)+'% 系统暂停'+(t?(t.pauseCount||0)-m.pauses0:'-')+' waiting'+m.waitingSec+'秒'+(m.removed?'（已移除）':'')}}
+  el.textContent=txt;
+}
+const stressSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function stressRun(){
+  const S=stressState,runId=S.runId;
+  const alive=()=>stressState===S&&S.active&&S.runId===runId;
+  const stages=S.durSec>=1800?[2]:STRESS_STAGES;
+  if(S.durSec>=1800)S.note='30分钟长测只测2路，更高路数未测';
+  for(const count of stages){
+    if(!alive())return;
+    // top up wall to stage count with currently-live rooms
+    const need=count-tiles.size;
+    if(need>0){
+      await refreshStatus(true);
+      if(!alive())return;
+      const picks=stressPickRooms(S.mode,need,new Set(tiles.keys()));
+      if(picks.length<need){
+        S.note='当前直播中的'+({mixed:'虎牙/斗鱼',huya:'虎牙',douyu:'斗鱼'})[S.mode]+'房间不足（需'+need+'个，只找到'+picks.length+'个），'+count+'路未测';
+        toast('直播间不足，压力测试停在 '+(S.maxStable||0)+' 路：'+S.note);
+        break;
+      }
+      for(const p of picks){if(!alive())return;addTile(p,{muted:true});S.addedKeys.push(p.key);await stressSleep(900)}
+    }
+    if(!alive())return;
+    // stable single main audio: first tile is main, rest muted picture
+    const list=[...tiles.values()];
+    if(list.length)setMainAudio(list[0]);
+    const cur={count,durSec:S.durSec,startedAt:Date.now(),endsAt:Date.now()+S.durSec*1000,events:[],metrics:list.map(stressSnapshot)};
+    S.cur=cur;
+    toast('压力测试 '+count+' 路开始（'+S.durSec+'秒）');
+    while(alive()&&Date.now()<cur.endsAt)await stressSleep(1000);
+    if(!alive())return; // manual stop handled in stressStop
+    const metrics=stressFinalizeMetrics(cur,Date.now());
+    const v=stressVerdict(metrics,S.durSec);
+    S.results.push({count,durSec:S.durSec,metrics,reasons:v.reasons,events:cur.events.slice(),
+      verdict:v.pass?'pass':v.clearFail?'clearFail':'marginal'});
+    S.cur=null;
+    if(v.pass){
+      S.maxStable=count;stressRecordMax(S.mode,count,S.durSec);
+      toast(count+' 路通过'+(count<6&&S.durSec<1800?'，进阶下一阶段':''));
+      continue;
+    }
+    if(v.clearFail){
+      // auto-rollback: remove test tiles beyond previous stable count
+      const keep=S.maxStable||0;
+      const extra=S.addedKeys.slice(keep);
+      extra.forEach(stressRemoveTile);
+      S.addedKeys=S.addedKeys.slice(0,keep);
+      S.note=count+'路明显失败，已回退到 '+(keep||0)+' 路';
+      toast(S.note);
+    }else S.note=count+'路未达标，停止进阶（保留画面供查看）';
+    break;
+  }
+  stressFinish();
+}
+function stressFinish(){
+  const S=stressState;if(!S)return;
+  S.active=false;window.__stressActive=false;S.cur=null;
+  clearInterval(S.sampleTimer);
+  if(S.prevWall!=null)try{localStorage.setItem('kpl-wall',S.prevWall)}catch(e){}
+  $('#btnStressGo').disabled=false;$('#btnStressStop').disabled=true;
+  const pre=$('#stressReport');pre.style.display='block';pre.textContent=stressReportText();
+  stressRenderStatus();
+  toast('压力测试结束，本次实测最大稳定 '+(S.maxStable||0)+' 路，报告可复制');
+}
+async function stressStart(){
+  if(stressState&&stressState.active)return;
+  if(tiles.size&&!confirm('压力测试将清空当前墙面并自动上直播中的房间，继续？'))return;
+  const mode=$('#stressMode').value,durSec=parseInt($('#stressDur').value,10)||120;
+  stressState={active:true,runId:Date.now(),mode,durSec,results:[],cur:null,addedKeys:[],events:[],
+    maxStable:0,note:'',startedAt:Date.now(),
+    prevWall:localStorage.getItem('kpl-wall')};
+  window.__stressActive=true;
+  [...tiles.keys()].forEach(stressRemoveTile);
+  setAudioMode('stable',false); // stable single-main-audio preserved
+  $('#btnStressGo').disabled=true;$('#btnStressStop').disabled=false;
+  $('#stressReport').style.display='none';
+  stressState.sampleTimer=setInterval(stressSample,1000);
+  stressRenderStatus();
+  stressRun();
+}
+function stressStop(){
+  const S=stressState;if(!S||!S.active)return;
+  S.runId++; // invalidate run loop
+  if(S.cur){
+    const metrics=stressFinalizeMetrics(S.cur,Date.now());
+    const v=stressVerdict(metrics,Math.max(1,(Date.now()-S.cur.startedAt)/1000));
+    S.results.push({count:S.cur.count,durSec:Math.round((Date.now()-S.cur.startedAt)/1000),
+      metrics,reasons:v.reasons,events:S.cur.events.slice(),verdict:'stopped'});
+    S.note='手动停止于 '+S.cur.count+' 路阶段';
+  }
+  stressFinish();
+}
+$('#btnStress').onclick=()=>{$('#stressPanel').classList.toggle('open');stressRenderStatus()};
+$('#btnStressClose').onclick=()=>$('#stressPanel').classList.remove('open');
+$('#btnStressGo').onclick=stressStart;
+$('#btnStressStop').onclick=stressStop;
+$('#btnStressCopy').onclick=()=>copyText(stressReportText(),'压力测试报告已复制，粘贴发给 Muse 就行');
 load();
 </script></body></html>
