@@ -28,6 +28,9 @@ button:active{background:#2a3850}
 .badge{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#2c3a50;margin-left:6px;vertical-align:1px}
 .badge.live{background:#d92d20;color:#fff}.badge.check{background:#7a5b00;color:#ffe9a8}
 .empty{color:#93a4bb;padding:24px;text-align:center}
+.team-h{font-size:15px;margin:18px 0 8px;color:#c8d4e6}
+.card.unrecorded{opacity:.45}
+.badge.none{background:#333d4d;color:#93a4bb}
 </style></head><body>
 <header><b>KPL直播墙</b><span class="live-count" id="liveCount"></span>
 <button id="btnAllSound">全部开声</button><button id="btnRefresh">全部刷新</button>
@@ -38,9 +41,9 @@ button:active{background:#2a3850}
 <section id="dir"><h2>选手目录</h2>
 <div class="filters"><input id="q" placeholder="搜索选手/战队" style="flex:1;min-width:140px">
 <select id="pf"><option value="">全部平台</option><option value="douyu">斗鱼</option><option value="huya">虎牙</option>
-<option value="douyin">抖音</option><option value="bilibili">B站</option><option value="kuaishou">快手</option><option value="xiaohongshu">小红书</option></select>
+<option value="douyin">抖音</option><option value="bilibili">B站</option><option value="kuaishou">快手</option><option value="xiaohongshu">小红书</option><option value="none">暂未收录</option></select>
 <label style="font-size:14px"><input type="checkbox" id="liveOnly"> 只看直播中</label></div>
-<div class="grid" id="cards"></div></section>
+<div id="cards"></div></section>
 <script>
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
@@ -63,13 +66,24 @@ async function refreshStatus(){
 }
 function renderCards(){
   const q=$('#q').value.trim(),pf=$('#pf').value,lo=$('#liveOnly').checked;
-  const list=players.filter(p=>(!pf||p.platform===pf)&&(!q||p.name.includes(q)||p.team.includes(q))&&(!lo||(statuses[p.key]||{}).status==='live'))
-    .sort((a,b)=>(((statuses[b.key]||{}).status==='live')-((statuses[a.key]||{}).status==='live')));
-  $('#cards').innerHTML=list.map(p=>{const st=(statuses[p.key]||{}).status;
-    const badge=st==='live'?'<span class="badge live">LIVE</span>':(p.platform==='douyin'?'<span class="badge check">点开查直播</span>':'');
-    return `<button class="card" data-key="${p.key}"><div class="nm">${p.name}${badge}</div><div class="meta">${p.team} · ${p.role} · ${PLAT[p.platform]}</div></button>`}).join('')
-    ||'<div class="empty">没有符合的选手</div>';
-  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const p=players.find(x=>x.key===c.dataset.key);addTile(p);window.scrollTo({top:0,behavior:'smooth'})});
+  const match=p=>(!pf||(pf==='none'?!p.platform:p.platform===pf))&&(!q||p.name.includes(q)||p.team.includes(q))&&(!lo||(statuses[p.key]||{}).status==='live');
+  // group by team in directory order; live pinned first within each team
+  const teams=[...new Set(players.map(p=>p.team))];
+  let html='';
+  for(const team of teams){
+    const list=players.filter(p=>p.team===team&&match(p))
+      .sort((a,b)=>(((statuses[b.key]||{}).status==='live')-((statuses[a.key]||{}).status==='live')));
+    if(!list.length)continue;
+    html+=`<h3 class="team-h">${team}</h3><div class="grid">`+list.map(p=>{const st=(statuses[p.key]||{}).status;
+      if(!p.platform)return `<button class="card unrecorded" data-key="${p.key}"><div class="nm">${p.name}<span class="badge none">暂未收录</span></div><div class="meta">${p.team}</div></button>`;
+      const badge=st==='live'?'<span class="badge live">LIVE</span>':(p.platform==='douyin'?'<span class="badge check">点开查直播</span>':'');
+      const meta=[p.team,p.role,PLAT[p.platform]].filter(Boolean).join(' · ');
+      return `<button class="card" data-key="${p.key}"><div class="nm">${p.name}${badge}</div><div class="meta">${meta}</div></button>`}).join('')+'</div>';
+  }
+  $('#cards').innerHTML=html||'<div class="empty">没有符合的选手</div>';
+  document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const p=players.find(x=>x.key===c.dataset.key);
+    if(!p.platform){alert(p.name+'：暂未收录，暂无直播间信息');return}
+    addTile(p);window.scrollTo({top:0,behavior:'smooth'})});
 }
 ['q','pf','liveOnly'].forEach(id=>$('#'+id).addEventListener('input',renderCards));
 $('#btnRefresh').onclick=()=>{refreshStatus();tiles.forEach(t=>playTile(t,true))};
@@ -82,7 +96,7 @@ function addTile(p,opts={}){
   const el=document.createElement('div');el.className='tile';
   el.innerHTML=`<video playsinline webkit-playsinline muted></video><div class="msg">解析中…</div>
   <div class="bar"><span class="nm">${p.name}</span><span class="badge">${PLAT[p.platform]}</span>
-  <span class="tm">${p.team} · ${p.role}</span>
+  <span class="tm">${[p.team,p.role].filter(Boolean).join(' · ')}</span>
   <button class="snd">开声</button><button class="re">重连</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
   const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null};

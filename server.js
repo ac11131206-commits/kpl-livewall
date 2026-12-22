@@ -6,8 +6,16 @@ const crypto = require('crypto');
 const vm = require('vm');
 
 const PORT = process.env.PORT || 3000;
+const _keySeen = new Map();
 const PLAYERS = JSON.parse(fs.readFileSync(path.join(__dirname, 'players.json'), 'utf8'))
-  .map(([name, team, role, platform, room]) => ({ name, team, role, platform, room, key: platform + ':' + room }));
+  .map(([name, team, role, platform, room]) => {
+    // entries without platform/room are 暂未收录 (non-playable); duplicate platform+room
+    // entries (e.g. 落尘/清弦 sharing a Douyin id) get a name suffix so keys stay unique
+    let key = platform && room ? platform + ':' + room : 'none:' + team + ':' + name;
+    const n = (_keySeen.get(key) || 0) + 1; _keySeen.set(key, n);
+    if (n > 1) key += '#' + name;
+    return { name, team, role, platform, room, key, recorded: !!(platform && room) };
+  });
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const ORIGIN = { douyu: 'https://www.douyu.com/', huya: 'https://www.huya.com/', bilibili: 'https://live.bilibili.com/', douyin: 'https://live.douyin.com/', kuaishou: 'https://live.kuaishou.com/' };
 function originUrl(p, room) {
@@ -34,6 +42,7 @@ async function pool(items, n, fn) {
 // ---------- status ----------
 async function statusOne(p) {
   const unknown = { status: 'unknown', title: '', anchor: '' };
+  if (!p.recorded) return { status: 'none', title: '', anchor: '' }; // 暂未收录: skip
   try {
     if (p.platform === 'douyin' || p.platform === 'xiaohongshu') return unknown; // click-to-check only
     if (p.platform === 'douyu') {
@@ -170,7 +179,8 @@ async function resolveStream(platform, room) {
   const hit = resolveCache.get(key);
   if (hit && Date.now() - hit.at < 45000) return hit.data;
   let data;
-  if (platform === 'xiaohongshu') data = { live: false, streams: [], message: '小红书暂时解析不出画面，请去原站观看' };
+  if (!platform || !room) data = { live: false, streams: [], message: '暂未收录，该选手暂无直播间信息' };
+  else if (platform === 'xiaohongshu') data = { live: false, streams: [], message: '小红书暂时解析不出画面，请去原站观看' };
   else if (platform === 'douyu') data = await resolveDouyu(room);
   else if (platform === 'huya') data = await resolveHuya(room);
   else if (platform === 'bilibili') data = await resolveBilibili(room);
@@ -196,7 +206,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/status') return sendJson(res, await allStatuses());
     if (u.pathname === '/api/resolve') {
       const platform = u.searchParams.get('platform') || '', room = (u.searchParams.get('room') || '').slice(0, 80);
-      if (!room) return sendJson(res, { error: 'missing room' }, 400);
+      if (!platform || !room) return sendJson(res, { live: false, streams: [], message: '暂未收录，该选手暂无直播间信息' });
       return sendJson(res, await resolveStream(platform, room));
     }
     if (u.pathname === '/healthz') return sendJson(res, { ok: true });
