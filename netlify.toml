@@ -14,3 +14,14 @@
   for = "/vendor/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# index.html must never be cached: Edward was possibly running a stale page
+# after a fix deployed. Version stamp in header confirms the new build.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
