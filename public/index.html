@@ -54,13 +54,13 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 .tile .msg[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2534;border:1px solid #2c3a50;color:#e8edf5;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;display:none;max-width:90vw;text-align:center}
 </style></head><body>
-<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 02:00</span><span class="live-count" id="liveCount"></span>
+<header><b>KPL直播墙</b><span id="ver" style="color:#93a4bb;font-size:12px">v12-23 02:15</span><span class="live-count" id="liveCount"></span>
 <button id="btnAdd">＋ 添加直播间</button>
 <button id="btnAllSound">全部开声</button><button id="btnAllMute">全部静音</button><label style="font-size:14px">声音 <select id="audioMode"><option value="stable">稳定单路</option><option value="mix">多路混音</option></select></label><button id="btnRefresh">全部刷新</button>
 <label style="font-size:14px">清晰度 <select id="quality"><option value="0">流畅（最低）</option><option value="1">高清</option><option value="2">超清</option><option value="3">原画</option></select></label>
 <select id="layout"><option value="auto">自动布局</option><option value="main">主副屏</option>
 <option value="cols1">单列</option><option value="cols2">双列</option><option value="cols3">三列</option><option value="cols4">四列</option></select>
-<button id="btnFs">全屏</button></header>
+<button id="btnWallDiag" title="复制全墙所有直播间诊断">全墙诊断</button><button id="btnFs">全屏</button></header>
 <div id="addPanel">
 <h3>添加直播间（想加哪个加哪个）</h3>
 <div class="row"><input id="addInput" placeholder="粘贴直播链接，或输入房间号/账号" autocomplete="off"></div>
@@ -86,7 +86,7 @@ body.playing #dir{content-visibility:auto;contain-intrinsic-size:auto 2400px}
 const EMBEDDED=/*__PLAYERS__*/[["北诗","成都AG超玩会","对抗路","huya","742615"],["小落","成都AG超玩会","对抗路","xiaohongshu","小落ovo"],["染详","成都AG超玩会","打野","huya","157182"],["长生","成都AG超玩会","中路","huya","110420"],["七","成都AG超玩会","中路","douyu","10844415"],["小麦","成都AG超玩会","发育路","huya","31130983"],["一诺","成都AG超玩会","发育路","xiaohongshu","成都AG超玩会一诺"],["大帅","成都AG超玩会","游走","huya","111124"],["救赎","成都AG超玩会","游走","huya","成都AG丶救赎"],["白清","成都AG超玩会","游走","douyin","白清wkw"],["清清","重庆狼队","对抗路","huya","289131"],["昊昊","重庆狼队","对抗路","huya","159612"],["绝境","重庆狼队","对抗路","huya","159613"],["归期","重庆狼队","对抗路","douyu","12887484"],["Fly","重庆狼队","对抗路","douyin","Wolves_Fly923"],["皖皖","重庆狼队","打野","huya","154986"],["书源","重庆狼队","","douyin","douyushuyuan"],["紫幻","重庆狼队","中路","huya","135795"],["道崽","重庆狼队","发育路","huya","138967"],["信","重庆狼队","游走","huya","148672"],["狼队官方分部","重庆狼队","解说教练","huya","742621"],["小乐","深圳DYG","对抗路","douyu","11657511"],["小轩","深圳DYG","打野","douyu","12422818"],["向鱼","深圳DYG","中路","douyu","12727721"],["钎城","深圳DYG","发育路","douyu","11395024"],["钎城","深圳DYG","发育路","huya","30255229"],["落空","深圳DYG","游走","douyu","12722777"],["久酷","深圳DYG","游走","douyu","88800"],["钟意","深圳DYG","待定","douyu","88801"],["一曲","深圳DYG","","",""],["DYG赛事回顾","深圳DYG","解说教练","douyu","8987164"],["萝卜","广州TTG","对抗路","huya","138968"],["小胖","广州TTG","打野","huya","126153"],["鹤辞","广州TTG","中路","huya","152753"],["小雪","广州TTG","发育路","huya","152751"],["润润","广州TTG","","",""],["涵","广州TTG","游走","huya","157421"],["剑樱","广州TTG","","",""],["梓墨","北京WB","对抗路","huya","26578350"],["暖阳","北京WB","打野","huya","393751"],["玖欣","北京WB","打野","huya","143519"],["听悦","北京WB","中路","huya","31131601"],["昭珏","北京WB","发育路","huya","30745958"],["星尘","北京WB","","xiaohongshu","konodio哒QaQ"],["阿豆","北京WB","游走","douyin","BJ.WBadou"],["光明","北京JDG","对抗路","douyu","12919380"],["无双","北京JDG","打野","douyu","11723477"],["清融","北京JDG","中路","douyu","10351160"],["小寒","北京JDG","发育路","douyu","12919391"],["零栩","北京JDG","","",""],["小A","北京JDG","","",""],["无畏","北京JDG","游走","douyu","77877"],["花缘","佛山DRG.TCG","对抗路","douyu","12468117"],["小小阳","佛山DRG.TCG","打野","douyu","12828847"],["九尾","佛山DRG.TCG","中路","xiaohongshu","9544327307"],["柚子","佛山DRG.TCG","中路","douyu","12828846"],["梦岚","佛山DRG.TCG","发育路","douyu","11739476"],["呆呆","佛山DRG.TCG","游走","douyu","12828848"],["源","佛山DRG.TCG","","",""],["北觅","佛山DRG.TCG","","",""],["数字","佛山DRG.TCG","","",""],["米苏","杭州LGD.NBW","打野","douyin","LGDNBW米苏"],["断雨","杭州LGD.NBW","","xiaohongshu","94169311913"],["小名","杭州LGD.NBW","","xiaohongshu","11674451882"],["小久","杭州LGD.NBW","","xiaohongshu","6704751348"],["心决","杭州LGD.NBW","游走","huya","158172"],["小崽","杭州LGD.NBW","","xiaohongshu","1395632462"],["赤辰","杭州LGD.NBW","","xiaohongshu","6733925433"],["今屿","济南RW侠","打野","douyu","9404478"],["挽墨","济南RW侠","中路","douyu","12133577"],["小俞","济南RW侠","发育路","douyu","11684641"],["佩恩","济南RW侠","发育路","douyu","12887433"],["绝意","济南RW侠","发育路","kuaishou","3498102262"],["梦溪","济南RW侠","游走","douyu","12887522"],["烈峰峰","济南RW侠","","",""],["Cat","济南RW侠","解说教练","huya","110525"],["无言","KSG","对抗路","kuaishou","3xhpa8nk4a7xdg6"],["句号","KSG","打野","kuaishou","KSGJuHao"],["流浪","KSG","中路","kuaishou","KSGliulang"],["小屿","KSG","发育路","kuaishou","3xnz9vdnb22iw9e"],["一笙","KSG","游走","huya","126157"],["开水","KSG","","",""],["雨溪","KSG","","",""],["月月","KSG","","",""],["子旗","KSG","解说教练","huya","721931"],["流星","上海EDG.M","","douyin","73551673781"],["夏凌","上海EDG.M","打野","douyin","91736559668"],["花卷","上海EDG.M","中路","douyin","EDGMhuajuan"],["风箫","上海EDG.M","发育路","douyin","EDGMFengXiao"],["小碎","上海EDG.M","游走","douyin","43129942299"],["涛","上海EDG.M","","douyin","41247382619"],["百炼","上海EDG.M","","douyin","ysc0128y"],["樱花","上海RNG.M","","douyin","BJ.WByinghua"],["航航","上海RNG.M","","douyin","51380111364"],["奕雨","上海RNG.M","","douyin","BJ.WByiyu"],["极光","上海RNG.M","","douyin","54752991617"],["晚星","上海RNG.M","","douyin","fdxq_qwq"],["浅风","武汉eStarPro","对抗路","douyu","12859248"],["余忆","武汉eStarPro","打野","douyu","12730747"],["亮宇","武汉eStarPro","发育路","douyu","12451579"],["文涛","西安WE","对抗路","huya","158132"],["千云","西安WE","对抗路","kuaishou","2835949986"],["景云","西安WE","打野","kuaishou","3926341162"],["子意","西安WE","打野","kuaishou","5162830976"],["明崽","西安WE","中路","kuaishou","5162864620"],["九幽","西安WE","游走","kuaishou","1291517548"],["帆帆","长沙TES.A","游走","huya","126149"],["小小飞","长沙TES.A","","douyin","44162717251"],["深巅","长沙TES.A","","douyin","80824750040"],["坦然","南通Hero久竞","对抗路","douyin","1949955452"],["落尘","南通Hero久竞","","douyin","97168474584"],["玖熙","南通Hero久竞","","douyin","jx20060105"],["清弦","南通Hero久竞","","douyin","97168474584"],["妖刀","南通Hero久竞","发育路","douyin","hero1dao"],["紫渊","南通Hero久竞","","douyin","ziyuankkaa"],["佳心","桐乡情久","打野","huya","157419"],["景诗","桐乡情久","","douyin","Xsxy0502"],["陌冷","桐乡情久","","douyin","89653108942"],["四宝","桐乡情久","","",""],["小泽","桐乡情久","","",""],["无玄","桐乡情久","","douyin","87824106144"],["恒心","桐乡情久","","douyin","BianLu33"],["楠枫","桐乡情久","","douyin","855247004"],["白衣","桐乡情久","","douyin","bbbby11111121"],["凌云","常山UUG","","douyin","75010426"],["阿蛋","常山UUG","","douyin","47283457419"],["凌瑞","常山UUG","","",""],["忆安","常山UUG","待定","kuaishou","3079813148"],["软","常山UUG","","",""],["小辞","常山UUG","","",""],["风寻","常山UUG","","",""],["轩染","自由人","对抗路","huya","110516"],["孤梦","自由人","对抗路","douyu","11395668"],["栋栋","自由人","对抗路","douyu","12419601"],["易瞳","自由人","对抗路","douyu","7164034"],["小团","自由人","打野","huya","158254"],["花海","自由人","打野","douyu","5688727"],["方羽","自由人","打野","douyu","12859452"],["昊昊","自由人","中路","douyu","12919378"],["萧玦","自由人","中路","douyu","9177171"],["早点","自由人","中路","huya","28012884"],["雨空","自由人","","douyin","ywy10260117"],["乔兮","自由人","发育路","huya","26578616"],["十三","自由人","发育路","huya","673170"],["小叶","自由人","发育路","huya","158173"],["易峥","自由人","发育路","douyu","6436114"],["秋源","自由人","发育路","douyu","12722786"],["江城","自由人","发育路","bilibili","23984209"],["丞丞","自由人","游走","huya","31143228"],["叶凡","自由人","游走","douyu","12760767"],["子阳","自由人","游走","huya","736129"],["解说黄超","解说 / 教练","解说教练","huya","153245"],["解说伪装","解说 / 教练","解说教练","huya","156974"],["解说居居","解说 / 教练","解说教练","huya","330435"],["教练SK","解说 / 教练","解说教练","huya","159487"],["教练寒夜","解说 / 教练","解说教练","huya","911117"],["北笙","解说 / 教练","解说教练","huya","940107"],["小白熊","解说 / 教练","解说教练","huya","660527"],["Gemini郭家毅","解说 / 教练","解说教练","douyu","36252"],["拖米","解说 / 教练","解说教练","douyu","793400"],["落幕","解说 / 教练","解说教练","douyu","9756096"],["西法","解说 / 教练","解说教练","douyu","10838098"],["解说英凯","解说 / 教练","解说教练","bilibili","3492233"],["解说猪哼","解说 / 教练","解说教练","bilibili","22730979"],["KPL解说老王","解说 / 教练","解说教练","bilibili","24455493"],["蓝柚","解说 / 教练","解说教练","bilibili","24519699"],["刺痛Hurt","解说 / 教练","解说教练","douyin","wolves_hurt"]];
 const $=s=>document.querySelector(s), wall=$('#wall');
 const PLAT={douyu:'斗鱼',huya:'虎牙',douyin:'抖音',bilibili:'B站',kuaishou:'快手',xiaohongshu:'小红书'};
-const APP_VERSION='v12-23 02:00';
+const APP_VERSION='v12-23 02:15';
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const hasMMS=!!window.ManagedMediaSource;
 const hasClassicMSE=!!window.MediaSource;
@@ -94,7 +94,17 @@ const hasMSE=hasClassicMSE||hasMMS;
 const isIPhone=/iPhone|iPod/.test(navigator.userAgent);
 const isIPad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const deviceClass=isIPhone?'iphone':(isIPad?'ipad':(isIOS?'ios':'desktop'));
-const recommendedTiles=deviceClass==='iphone'?4:(deviceClass==='ipad'?6:9);
+// No preset tile-count verdict: capacity is estimated from THIS device's
+// measured stats (dropped rate / waiting / pauses), stored locally.
+function capacityEstimate(){
+  try{const c=JSON.parse(localStorage.getItem('kpl-capacity')||'null');
+    if(!c||!c.best)return null;return c}catch(e){return null}
+}
+function capacityText(){
+  const c=capacityEstimate();
+  return c?('实测估计约'+c.best+'路（本机实测：'+c.tiles+'路时掉帧率'+(c.droppedRate*100).toFixed(1)+'% 缓冲'+c.waitingPerMin.toFixed(1)+'次/分 系统暂停'+c.pauses+'次，'+c.at+'）')
+    :'尚无实测数据（同时播2路以上30秒后自动记录，不预设结论）';
+}
 // Audio architecture (v02:00): ONE shared AudioContext + per-tile GainNode bus.
 // iOS default = STABLE single main-audio tile (evidence: iOS arbitrates ANY
 // second unmuted video element, native or MMS; watchdog resume ping-pongs).
@@ -569,7 +579,7 @@ function addTile(p,opts={}){
   <span class="tm">${esc([p.team,p.role].filter(Boolean).join(' · '))}</span>
   <button class="q" title="切换清晰度">流畅</button><button class="snd">开声</button><span class="mainbadge" hidden>主声音</span><input class="vol" type="range" min="0" max="100" value="60" title="音量"><button class="re">重连</button><button class="dg" title="复制诊断信息">诊断</button><button class="rm">✕</button></div>`;
   wall.appendChild(el);
-  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null};
+  const t={p,el,video:el.querySelector('video'),msg:el.querySelector('.msg'),idx:0,streams:[],player:null,retries:0,stallTimer:null,gen:0,started:false,stableSince:0,lastTime:-1,lastProgressAt:Date.now(),lastBufferEnd:0,lastBufferAt:Date.now(),recoverTried:false,failTimes:[],cooldownUntil:0,dead:false,allStreams:[],bufferEvents:[],lastRecoverAt:0,lastDegradeAt:0,workerRetry:false,quality:(opts.quality>=0&&opts.quality<=3)?opts.quality:globalQuality,actualTier:null,stats:{bornAt:Date.now(),samples:0,playingSamples:0,waitingCount:0,lastSampleCt:null,droppedBase:null,droppedLatest:null,totalLatest:null,audioSilentSamples:0,audioBytesPrev:null,audioBytesDelta:null,videoBytesDelta:null}};
   if(p.platform==='huya')t.video.crossOrigin='anonymous';t.video.disablePictureInPicture=true;try{t.video.disableRemotePlayback=true}catch(e){}t.waVol=opts.volume??.6;t.video.volume=t.waVol;el.querySelector('.vol').value=Math.round(t.waVol*100);t.video.muted=opts.muted!==false;t.wantSound=!t.video.muted;// Stable mode restore: only ONE tile may come back with sound.
   if(audioMode==='stable'&&t.wantSound){const other=[...tiles.values()].some(o=>o.wantSound);if(other||(mainAudioKey&&mainAudioKey!==p.key)){t.wantSound=false;t.video.muted=true}else mainAudioKey=p.key}
   el.querySelector('.snd').onclick=()=>setSound(t,!t.wantSound);
@@ -608,18 +618,18 @@ function addTile(p,opts={}){
       logErr(t,'currentTime回退 '+t.lastCt.toFixed(1)+'->'+ct.toFixed(1));}
     t.lastCt=ct;
     if(ct>(t.msgSeenTime??-1)+0.25){t.msgSeenTime=ct;if(!t.video.paused)clearTransient(t)}});
-  t.video.addEventListener('waiting',()=>{if(t.video.paused||t.suspended||!t.started)return;
+  t.video.addEventListener('waiting',()=>{t.stats.waitingCount++;if(t.video.paused||t.suspended||!t.started)return;
     if(Date.now()-(t.lastWaitLogAt||0)>10000){t.lastWaitLogAt=Date.now();stallKind(t,'buffer')}
     noteBuffering(t);
     // Don't flash 缓冲中 if data is buffered ahead / frames are flowing:
     // MMS fires waiting spuriously while the picture keeps playing.
-    if(bufferEnd(t.video)-t.video.currentTime>1.5||t.video.readyState>=3)return;
+    if(bufferInfo(t.video).ahead>1.5||t.video.readyState>=3)return;
     setMsg(t,'缓冲中…')});
   tiles.set(p.key,t);syncBar(t);syncQualityBtn(t);saveWall();
   // Adding a tile NEVER converts existing tiles: muted multi-tile native
   // HLS is smooth; conversion happens only on unmute-beyond-first.
   if(tiles.size>=3&&!warnedMulti){warnedMulti=true;toast('默认已是最低清晰度（流畅），多路播放更稳；可在顶部改清晰度')}
-  if(tiles.size>recommendedTiles)toast('当前 '+tiles.size+' 路，'+deviceClass+' 建议不超过 '+recommendedTiles+' 路以保证流畅（仍可继续添加，最多9路）');
+  {const cap=capacityEstimate();if(cap&&tiles.size>cap.best)toast('当前 '+tiles.size+' 路，超过本机实测估计约 '+cap.best+' 路，可能变卡（仍可继续添加，最多9路）')}
   if(isIOS&&p.platform==='douyu'&&[...tiles.values()].filter(o=>o.p.platform==='douyu').length>2)toast('斗鱼在iOS上走FLV转封装，超过2路容易卡，建议降低清晰度或减少斗鱼路数');
   setTimeout(()=>playTile(t),tiles.size*350);
   // Off-screen suspend must NEVER kill a tile Edward just added. On a phone
@@ -654,45 +664,71 @@ function isTransientMsg(t){return /^(缓冲中|加载中|重新连接中|解析�
 function clearTransient(t){if(isTransientMsg(t))setMsg(t,'')}
 function logErr(t,msg){t.lastError=msg;t.errLog=t.errLog||[];t.errLog.push(new Date().toLocaleTimeString()+' '+msg);if(t.errLog.length>5)t.errLog.shift()}
 function stallKind(t,kind){t.stallKinds=t.stallKinds||{};t.stallKinds[kind]=(t.stallKinds[kind]||0)+1}
-async function copyDiag(t){
+function diagLines(t){
   const v=t.video,s=t.streams[t.idx]||{};
-  const be=bufferEnd(v);
+  const info=bufferInfo(v);const be=info.end;
   let frames='n/a',droppedNow=null;
   try{const q=v.getVideoPlaybackQuality&&v.getVideoPlaybackQuality();
     if(q){frames='dropped '+q.droppedVideoFrames+' / total '+q.totalVideoFrames;droppedNow=q.droppedVideoFrames}
     else if(v.webkitDroppedFrameCount!=null){frames='dropped '+v.webkitDroppedFrameCount+' / decoded '+(v.webkitDecodedFrameCount??'?');droppedNow=v.webkitDroppedFrameCount}}catch(e){}
   if(droppedNow!=null&&t.lastDiagDropped!=null)frames+=' (自上次诊断 +'+(droppedNow-t.lastDiagDropped)+')';
   if(droppedNow!=null)t.lastDiagDropped=droppedNow;
-  let audioInfo='audioTracks n/a';
-  try{if(v.audioTracks)audioInfo='audioTracks '+v.audioTracks.length+' enabled '+[...v.audioTracks].filter(a=>a.enabled).length}catch(e){}
+  let audioInfo;
+  try{if(v.audioTracks&&v.audioTracks.length)audioInfo='audioTracks '+v.audioTracks.length+' enabled '+[...v.audioTracks].filter(a=>a.enabled).length;
+    else audioInfo='audioTracks='+(v.audioTracks?v.audioTracks.length:'接口不存在')+'（audioTracks接口未暴露，iOS原生HLS正常表现，不代表无音轨）'}
+  catch(e){audioInfo='audioTracks接口未暴露（iOS原生HLS正常表现，不代表无音轨）'}
+  const bufClass=classifyBuffer(info,{paused:v.paused,started:t.started,progressAgeMs:Date.now()-t.lastProgressAt,waiting:false});
+  const audioPath=t.waActive?'WebAudio总线（GainNode）':(audioMode==='stable'?'原生音频（稳定模式，WebAudio未启用=inactive属正常）':'原生音频直出');
+  const audioOut=audioOutputState({wantSound:t.wantSound,muted:v.muted,paused:v.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:t.stats.audioBytesDelta,bytesApi:v.webkitAudioDecodedByteCount!=null,silentSamples:t.stats.audioSilentSamples});
+  const st=t.stats,ageS=Math.max(1,(Date.now()-st.bornAt)/1000);
+  const uptime=st.samples?Math.round(100*st.playingSamples/st.samples):0;
   const lines=['KPL直播墙诊断 '+APP_VERSION+' '+new Date().toLocaleString(),
     '选手: '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+')',
     '线路: '+(s.type||'?')+' '+(s.label||'')+' 档位 '+(t.actualTier!=null?QLABEL[t.actualTier]:'?')+(s.bitrate?' '+Math.round(s.bitrate/100)/10+'Mbps':''),
     '分辨率: '+(v.videoWidth||'?')+'x'+(v.videoHeight||'?')+' readyState '+v.readyState+' networkState '+v.networkState,
-    '缓冲 ahead: '+(be-v.currentTime).toFixed(1)+'s  currentTime '+v.currentTime.toFixed(1)+'  rate '+v.playbackRate,
+    '缓冲 ahead: '+info.ahead.toFixed(1)+'s（'+bufClass+'） currentTime '+v.currentTime.toFixed(1)+' rate '+v.playbackRate+' 直播边缘距离 '+(info.liveEdgeDist!=null?info.liveEdgeDist.toFixed(1)+'s':'?')+' 缓冲区间 '+(info.ranges.map(r=>'['+r[0].toFixed(1)+'-'+r[1].toFixed(1)+']').join(' ')||'无'),
     '帧: '+frames,
     '状态: started='+t.started+' paused='+v.paused+' muted='+v.muted+' volume='+v.volume+' retries='+t.retries+' 解析 '+(t.resolveMs??'?')+'ms',
     '音频: '+audioInfo+' 开声次数 '+(t.unmuteCount||0)+' 系统暂停 '+(t.pauseCount||0)+'次',
+    '音频路径: '+audioPath+' | 实际输出检测: '+audioOut+' | 音频解码字节增量 '+(st.audioBytesDelta!=null?st.audioBytesDelta+'/秒':'未采样')+' 视频解码字节增量 '+(st.videoBytesDelta!=null?st.videoBytesDelta+'/秒':'未采样'),
+    '连续采样: 本路已运行'+Math.round(ageS)+'秒 采样'+st.samples+'次 播放进展占比'+uptime+'% waiting事件'+st.waitingCount+'次 系统暂停'+(t.pauseCount||0)+'次 掉帧'+(st.droppedLatest!=null?(st.droppedLatest-(st.droppedBase||0)):'?')+'/'+(st.totalLatest??'?'),
     '协议: '+(isNativeHLS(t)?'原生HLS':isHlsJsTile(t)?'HLS.js(MMS)':(s.type||'?'))+(t.waActive?'+WebAudio':'')+' 切换记录: '+(t.protoNote||'无')+'（共'+(t.protoSwitches||[]).length+'次）',
     '墙上路数: '+tiles.size+'  全局清晰度: '+QLABEL[globalQuality],
     'MSE: classic='+hasClassicMSE+' MMS='+hasMMS+' disableRemotePlayback='+v.disableRemotePlayback+' hlsSupported='+(window.Hls?Hls.isSupported():'lib未加载')+' mpegtsSupported='+(window.mpegts?mpegts.isSupported():'lib未加载'),
     'WebAudio: active='+!!t.waActive+' ctx='+(waCtx?waCtx.state:'未创建')+' gain='+(t.waGain?t.waGain.gain.value:'-')+' elemVolume='+v.volume+' rms='+(t.waRms!=null?t.waRms.toFixed(4):'-')+' volZeroFailed='+!!t.waVolZeroFailed+' giveUp='+!!t.waGiveUp+' resumes='+(t.resumeCount||0)+' crossOrigin='+(v.crossOrigin||'无')+' failed='+!!t.waFailed,
-    '声音模式: '+audioMode+(audioMode==='stable'?' 主声音='+(mainAudioKey===t.p.key?'本路':'其他路'):'')+' 设备='+deviceClass+' 建议路数<='+recommendedTiles,
-    '延迟估计: 缓冲ahead '+(be-v.currentTime).toFixed(1)+'s（直播延迟≈ahead+分片时长，未含CDN源站延迟） 首帧 '+(t.firstFrameMs??'?')+'ms 重连/换线 '+(t.failoverCount||0)+'次 解析重试 '+t.retries,
+    '声音模式: '+audioMode+(audioMode==='stable'?' 主声音='+(mainAudioKey===t.p.key?'本路':'其他路'):'')+' 设备='+deviceClass+' 本机容量: '+capacityText(),
+    '延迟估计: 缓冲ahead '+info.ahead.toFixed(1)+'s（直播延迟≈ahead+分片时长，未含CDN源站延迟） 首帧 '+(t.firstFrameMs??'?')+'ms 重连/换线 '+(t.failoverCount||0)+'次 解析重试 '+t.retries,
     '卡顿分类: 系统暂停'+((t.stallKinds||{}).system||0)+' 网络'+((t.stallKinds||{}).network||0)+' 解码'+((t.stallKinds||{}).decode||0)+' 缓冲'+((t.stallKinds||{}).buffer||0)+' currentTime回退'+(t.regressions||0)+'次',
     '线路统计: '+Object.entries(t.lineStats||{}).map(([k,x])=>k+' 首帧'+(x.firstMs??'?')+'ms 错'+x.errors+' 好'+x.ok).join(' | '),
     '最近错误: '+(t.lastError||'无'),
     '错误历史: '+((t.errLog||[]).join(' ; ')||'无'),
-    'UA: '+navigator.userAgent].join('\n');
-  try{await navigator.clipboard.writeText(lines);toast('诊断已复制，粘贴发给 Muse 就行')}
+    'UA: '+navigator.userAgent];
+  return lines;
+}
+async function copyText(lines,okMsg){
+  try{await navigator.clipboard.writeText(lines);toast(okMsg)}
   catch(e){
     const ta=document.createElement('textarea');ta.value=lines;ta.style.position='fixed';ta.style.opacity='0';
     document.body.appendChild(ta);ta.select();
     let ok=false;try{ok=document.execCommand('copy')}catch(err){}
     ta.remove();
-    if(ok)toast('诊断已复制，粘贴发给 Muse 就行');else alert(lines);
+    if(ok)toast(okMsg);else alert(lines);
   }
 }
+async function copyDiag(t){await copyText(diagLines(t).join('\n'),'诊断已复制，粘贴发给 Muse 就行')}
+const pageBornAt=Date.now();
+async function copyWallDiag(){
+  const list=[...tiles.values()];
+  const head=['KPL直播墙全墙诊断 '+APP_VERSION+' '+new Date().toLocaleString(),
+    '会话时长: '+Math.round((Date.now()-pageBornAt)/1000)+'秒 墙上路数: '+list.length+' 声音模式: '+audioMode+' 主声音: '+(mainAudioKey||'无')+' 设备: '+deviceClass,
+    '本机容量: '+capacityText(),
+    '汇总（每路: 暂停/waiting/掉帧/音频输出/播放进展占比）:'];
+  for(const t of list){const st=t.stats,v=t.video;
+    head.push('- '+t.p.name+' ('+(PLAT[t.p.platform]||t.p.platform)+' '+t.p.room+') 系统暂停'+(t.pauseCount||0)+' waiting'+st.waitingCount+' 掉帧'+(st.droppedLatest!=null?(st.droppedLatest-(st.droppedBase||0)):'?')+' 音频:'+audioOutputState({wantSound:t.wantSound,muted:v.muted,paused:v.paused,waActive:t.waActive,rms:t.waRms,bytesDelta:st.audioBytesDelta,bytesApi:v.webkitAudioDecodedByteCount!=null,silentSamples:st.audioSilentSamples})+' 进展占比'+(st.samples?Math.round(100*st.playingSamples/st.samples):0)+'% 运行'+Math.round((Date.now()-st.bornAt)/1000)+'秒');}
+  const body=list.map(t=>'\n===== '+t.p.name+' =====\n'+diagLines(t).join('\n')).join('\n');
+  await copyText(head.join('\n')+(body||'\n（墙上暂无直播间）'),'全墙诊断已复制（'+list.length+'路），粘贴发给 Muse 就行');
+}
+$('#btnWallDiag').onclick=copyWallDiag;
 function syncBar(t){t.el.querySelector('.snd').textContent=t.wantSound?'静音':'开声';const b=t.el.querySelector('.mainbadge');if(b)b.hidden=!(audioMode==='stable'&&t.wantSound&&mainAudioKey===t.p.key)}
 function syncQualityBtn(t){const b=t.el.querySelector('.q');if(!b)return;
   b.textContent=(t.actualTier!=null&&t.actualTier!==t.quality)?QLABEL[t.actualTier]+'·仅此档':QLABEL[t.quality]}
@@ -761,6 +797,61 @@ function preconnectStreams(streams){for(const s of streams){try{const o=new URL(
   if(preconnected.has(o))continue;preconnected.add(o);
   const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='anonymous';
   document.head.appendChild(l)}catch(e){}}}
+
+//__BUF_START__
+// Buffered-ahead calculation. Old code: lastRange.end - currentTime, which
+// goes NEGATIVE (-0.1s seen in diag) when currentTime sits just past the
+// last buffered range end — normal at the live edge on native HLS, where
+// playback continues into not-yet-reported data. Correct logic: find the
+// range CONTAINING currentTime (small epsilon for range gaps), ahead =
+// that range's end - ct, clamped >=0. ct slightly past the end = live
+// edge, ahead 0, NOT underbuffer. True underbuffer needs waiting/stalled
+// + no progress, judged by caller with progress timestamps.
+function bufferInfoFromRanges(ranges,ct,seekableEnd){
+  const EPS=0.35;
+  let ahead=0,end=0,containing=null,gap=null;
+  for(const [a,b] of ranges){
+    if(ct>=a-EPS&&ct<b){containing=[a,b];end=b;ahead=Math.max(0,b-ct);break}
+    if(a>ct&&(gap===null||a-ct<gap)){gap=a-ct;end=b}
+  }
+  if(!containing&&gap!==null&&gap<=EPS){ahead=Math.max(0,end-ct)}
+  const lastEnd=ranges.length?ranges[ranges.length-1][1]:0;
+  const edgeRef=(seekableEnd!=null&&seekableEnd>0)?seekableEnd:lastEnd;
+  const liveEdgeDist=edgeRef?Math.max(0,edgeRef-ct):null;
+  const atLiveEdge=!!(ranges.length&&ct>=lastEnd-EPS);
+  return{ahead,end:containing?end:lastEnd,ranges,containing,gap,
+    liveEdgeDist,atLiveEdge,lastEnd};
+}
+function classifyBuffer(info,opts){
+  // opts: {paused,started,progressAgeMs,waiting}
+  if(!opts.started)return'未起播';
+  if(opts.paused)return'已暂停';
+  if(info.atLiveEdge&&info.ahead<1&&opts.progressAgeMs<2500)return'直播边缘（正常，播放中）';
+  if(info.ahead>=1)return'缓冲充足';
+  if(opts.waiting||opts.progressAgeMs>=4000)return'缓冲不足（waiting/无进展）';
+  return'缓冲偏低但在进展';
+}
+function audioOutputState(o){
+  // o:{wantSound,muted,paused,waActive,rms,bytesDelta,bytesApi,silentSamples}
+  if(!o.wantSound||o.muted)return'静音（预期）';
+  if(o.paused)return'已暂停，无输出';
+  if(o.waActive){
+    if(o.rms==null)return'无法检测（WebAudio RMS不可用）';
+    return o.rms>0.0005?'有声（WebAudio RMS '+o.rms.toFixed(4)+'）'
+      :(o.silentSamples>=3?'无声（WebAudio RMS≈0 持续'+o.silentSamples+'秒）':'检测中（RMS≈0）');
+  }
+  if(!o.bytesApi)return'无法检测（webkitAudioDecodedByteCount接口未暴露）';
+  if(o.bytesDelta==null)return'检测中（原生音频字节采样）';
+  return o.bytesDelta>0?'有声（原生音频解码字节 +'+o.bytesDelta+'/秒）'
+    :(o.silentSamples>=3?'无声（原生音频解码字节未增长'+o.silentSamples+'秒）':'检测中（字节未增长）');
+}
+//__BUF_END__
+function bufferInfo(v){
+  const ranges=[];let seekEnd=null;
+  try{for(let i=0;i<v.buffered.length;i++)ranges.push([v.buffered.start(i),v.buffered.end(i)])}catch(e){}
+  try{if(v.seekable&&v.seekable.length)seekEnd=v.seekable.end(v.seekable.length-1)}catch(e){}
+  return bufferInfoFromRanges(ranges,v.currentTime,seekEnd);
+}
 function bufferEnd(v){try{return v.buffered.length?v.buffered.end(v.buffered.length-1):0}catch(e){return 0}}
 async function attach(t){
   destroyPlayer(t);const gen=t.gen;
@@ -784,7 +875,7 @@ async function attach(t){
     if(gen!==t.gen||errorHandled)return;
     // Progressing with data buffered: a transient error must not trigger
     // failover/re-resolve (re-attach restarts = repeat). Just keep playing.
-    if(t.started&&bufferEnd(v)-v.currentTime>0.5&&Date.now()-t.lastProgressAt<5000){v.play().catch(()=>{});return}
+    if(t.started&&(bufferInfo(v).ahead>0.5||bufferInfo(v).atLiveEdge)&&Date.now()-t.lastProgressAt<5000){v.play().catch(()=>{});return}
     // Mid-play fatal error: one in-place recovery first, then failover.
     if(t.started&&!t.recoverTried){t.recoverTried=true;setMsg(t,'缓冲中…');
       // NEVER v.load() here: reloading native HLS restarts at an old
@@ -890,8 +981,45 @@ setInterval(()=>{
   const anyPlaying=[...tiles.values()].some(t=>t.started&&!t.video.paused&&!t.dead);
   if(document.body.classList.contains('playing')!==anyPlaying)
     document.body.classList.toggle('playing',anyPlaying);
-  if(document.hidden)return;
+  // Record measured capacity every 30s while >=2 tiles run >=30s:
+  // good = dropped<5%, waiting<2/min/tile, no system-pause storm.
+  if(now-(window.__capAt||0)>30000&&tiles.size>=2){
+    window.__capAt=now;
+    const list=[...tiles.values()].filter(t=>t.started&&now-t.stats.bornAt>30000);
+    if(list.length>=2){
+      let drop=0,tot=0,wait=0,pauses=0;
+      for(const t of list){const st=t.stats;
+        if(st.droppedLatest!=null&&st.totalLatest){drop+=st.droppedLatest-(st.droppedBase||0);tot+=st.totalLatest}
+        wait+=st.waitingCount/Math.max(1,(now-st.bornAt)/60000);pauses+=t.pauseCount||0}
+      const droppedRate=tot?drop/tot:0,waitingPerMin=wait/list.length;
+      const good=droppedRate<0.05&&waitingPerMin<2&&pauses<=list.length;
+      const prev=capacityEstimate();
+      const rec={tiles:list.length,best:good?Math.max(prev?prev.best:0,list.length):(prev?prev.best:Math.max(1,list.length-1)),
+        droppedRate,waitingPerMin,pauses,at:new Date().toLocaleString()};
+      try{localStorage.setItem('kpl-capacity',JSON.stringify(rec))}catch(e){}
+    }
+  }
   for(const t of tiles.values()){
+    // Continuous per-tile sampling (1s): progress continuity, dropped
+    // frames, ACTUAL audio output (decoded-byte delta / WA RMS). Pure
+    // reads — never touches playback, never forces a WebAudio tap.
+    {const v0=t.video,st=t.stats;st.samples++;
+     if(st.lastSampleCt!=null&&v0.currentTime>st.lastSampleCt+0.4&&!v0.paused)st.playingSamples++;
+     st.lastSampleCt=v0.currentTime;
+     try{const q=v0.getVideoPlaybackQuality&&v0.getVideoPlaybackQuality();
+       if(q){if(st.droppedBase==null)st.droppedBase=q.droppedVideoFrames;st.droppedLatest=q.droppedVideoFrames;st.totalLatest=q.totalVideoFrames}
+       else if(v0.webkitDroppedFrameCount!=null){if(st.droppedBase==null)st.droppedBase=v0.webkitDroppedFrameCount;st.droppedLatest=v0.webkitDroppedFrameCount;st.totalLatest=v0.webkitDecodedFrameCount}}catch(e){}
+     if(v0.webkitAudioDecodedByteCount!=null){
+       if(st.audioBytesPrev!=null)st.audioBytesDelta=v0.webkitAudioDecodedByteCount-st.audioBytesPrev;
+       st.audioBytesPrev=v0.webkitAudioDecodedByteCount;}
+     if(v0.webkitVideoDecodedByteCount!=null){
+       if(st.videoBytesPrev!=null)st.videoBytesDelta=v0.webkitVideoDecodedByteCount-st.videoBytesPrev;
+       st.videoBytesPrev=v0.webkitVideoDecodedByteCount;}
+     const silent=t.wantSound&&!v0.muted&&!v0.paused&&t.started&&
+       (t.waActive?(t.waRms!=null&&t.waRms<=0.0005):(st.audioBytesDelta!=null&&st.audioBytesDelta<=0));
+     st.audioSilentSamples=silent?st.audioSilentSamples+1:0;
+    }
+    if(document.hidden)continue;
     const w=t.watchdog;if(!w||w.gen!==t.gen||t.dead||t.suspended)continue;
     const v=t.video;
     if(v.currentTime>t.lastTime+0.05){t.lastTime=v.currentTime;t.lastProgressAt=now;t.resumeTries=0;
@@ -928,14 +1056,14 @@ setInterval(()=>{
         }
       }
     }
-    const be=bufferEnd(v);
+    const binfo=bufferInfo(v);const be=binfo.lastEnd;
     if(be>t.lastBufferEnd+0.1){t.lastBufferEnd=be;t.lastBufferAt=now}
     // Force-clear: not paused + data ready + buffered ahead = picture is
     // playing; a transient overlay on top of it is always stale. (The
     // noProgress>4s check below re-shows 缓冲中 if truly frozen.)
-    if(t.started&&!v.paused&&v.readyState>=3&&be-v.currentTime>0.5)clearTransient(t);
+    if(t.started&&!v.paused&&v.readyState>=3&&(binfo.ahead>0.5||binfo.atLiveEdge))clearTransient(t);
     const noProgress=now-t.lastProgressAt,noBuffer=now-t.lastBufferAt;
-    const ahead=be-v.currentTime;
+    const ahead=binfo.ahead; // >=0; live-edge ahead~0 is normal, not stall
     if(!t.started){
       if(now-t.attachAt>20000&&noBuffer>8000)w.onFatal('startup-timeout');
       continue;
@@ -981,7 +1109,7 @@ setInterval(()=>{
       const want=ahead>20?1.08:(ahead>12&&cur>1)?1.04:(ahead<6?1:cur);
       if(Math.abs(cur-want)>0.01)v.playbackRate=want;
     }else if(v.playbackRate!==1)v.playbackRate=1;
-    if(noProgress>4000&&t.msg.textContent==='')setMsg(t,'缓冲中…');
+    if(noProgress>4000&&t.msg.textContent===''&&!(binfo.atLiveEdge&&noProgress<8000))setMsg(t,'缓冲中…');
     // Repeat-playback killers, removed: the old watchdog seeked at 6s and
     // re-resolved at 10-14s; every re-attach restarts near an old segment
     // so Edward saw the same seconds loop. Now: buffering alone NEVER
