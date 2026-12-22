@@ -2,6 +2,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { PLAYERS, originUrl, allStatuses, resolveStream } = require('./lib/api');
 const PORT = process.env.PORT || 3000;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
@@ -25,8 +26,17 @@ const server = http.createServer(async (req, res) => {
     if (!fp.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) {
       res.writeHead(404); return res.end('not found');
     }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(fp)] || 'application/octet-stream' });
-    fs.createReadStream(fp).pipe(res);
+    const ext = path.extname(fp);
+    const isVendor = u.pathname.startsWith('/vendor/');
+    const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream',
+      // vendor libs never change in place; index must always be fresh
+      'Cache-Control': isVendor ? 'public, max-age=86400, stale-while-revalidate=604800' : 'no-cache' };
+    const compressible = ['.html', '.js', '.css', '.json'].includes(ext);
+    if (compressible && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      headers['Content-Encoding'] = 'gzip'; headers['Vary'] = 'Accept-Encoding';
+      res.writeHead(200, headers);
+      fs.createReadStream(fp).pipe(zlib.createGzip()).pipe(res);
+    } else { res.writeHead(200, headers); fs.createReadStream(fp).pipe(res); }
   } catch (e) { sendJson(res, { error: String(e && e.message || e) }, 500); }
 });
 server.listen(PORT, () => console.log('KPL直播墙 listening on ' + PORT));
