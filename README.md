@@ -80,3 +80,5 @@ node server.js
 - 斗鱼/B站/抖音/快手接口不允许浏览器跨域，单文件版播不了，需用上面网站版
 
 <!-- deploy trigger 2026-12-23: Netlify 未跟上 v04:45，触发重新部署 -->
+
+<!-- deploy trigger 2026-12-25: Netlify 额度恢复检查，触发重新部署 -->
