@@ -82,3 +82,5 @@ node server.js
 <!-- deploy trigger 2026-12-23: Netlify 未跟上 v04:45，触发重新部署 -->
 
 <!-- deploy trigger 2026-12-25: Netlify 额度恢复检查，触发重新部署 -->
+
+<!-- deploy trigger 2026-12-26: Netlify 额度恢复检查，触发重新部署 -->
